@@ -1,20 +1,56 @@
 CXX := g++
+CC := gcc
 CXXFLAGS := -std=c++20 -O3 -Wall -Wextra -Werror
-LDFLAGS := -lssl -lcrypto /usr/lib/x86_64-linux-gnu/libsqlite3.so.0
+CFLAGS := -std=c11 -O3 -Wall -Wextra
+SQLITE_LIB := -lsqlite3
 
-.PHONY: all gateway test clean
+.PHONY: all binaries gateway test clean
 
-all: gateway
+all: binaries
+
+binaries: \
+	build/igwel_edam_gateway \
+	build/sovereign_truetime_casl_engine \
+	build/logos_interpreted_logic \
+	build/cds_guard_bridge \
+	build/cpp_hpc_runtime \
+	build/zafla_ringbuf_bridge \
+	build/zafla_attestation_engine
 
 gateway: build/igwel_edam_gateway
 
 build/igwel_edam_gateway: gateway/igwel_edam_gateway.cpp
 	@mkdir -p build
-	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+	$(CXX) $(CXXFLAGS) $< -o $@ -lssl -lcrypto $(SQLITE_LIB)
 
-test: gateway
+build/sovereign_truetime_casl_engine: core/sovereign_truetime_casl_engine.cpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -pthread $< -o $@
+
+build/logos_interpreted_logic: core/logos_interpreted_logic.cpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+build/cds_guard_bridge: sdk/cpp/cds_guard_bridge.cpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+build/cpp_hpc_runtime: hpc/cpp_hpc_runtime.cpp
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -pthread $< -o $@
+
+build/zafla_ringbuf_bridge: attestation/zafla_ringbuf_bridge.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) $< -o $@ -lssl -lcrypto -lcurl
+
+build/zafla_attestation_engine: attestation/zafla_attestation_engine.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) $< -o $@ -lssl -lcrypto -lcurl -ltss2-esys -ltss2-mu -ltss2-rc
+
+test: binaries
 	./build/igwel_edam_gateway --self-test /tmp/igwel_worm_selftest.db
 	python3 tests/run_full_verification.py
+	python3 run_full_stack_verification.py
 
 clean:
-	rm -rf build /tmp/igwel_worm_selftest.db
+	rm -rf build /tmp/igwel_worm_selftest.db sdk/cpp/cds_guard_bridge hpc/cpp_hpc_runtime
