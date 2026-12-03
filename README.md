@@ -3,9 +3,31 @@
 
 ---
 
-## Sovereign AI-HPC Orchestration Layer (`424242-HPC` — Full Function Activation)
+## 1. Closed Reality Reconstruction Organism (`M0`–`M7`) & Reality Terminal
 
-**Integration Level**: `Production-Grade / Zero-Simulation`
+$$R(E, S) = \mathcal{A}_{\text{self}}(M_1) \otimes \Big[ \Phi_{\text{opt}}(M_2) \cap \Psi_{\text{phys}}(M_3) \cap \Omega_{\text{twin}}(M_4) \cap \Gamma_{\text{causal}}(M_5, M_7) \Big]_{\text{WORM}} \longrightarrow \mathcal{L}_{\text{Merkle}}(M_6)$$
+
+$$E(L, t) = \underbrace{\text{H3/S2}(x, y, z) \times [t_1, t_2]}_{\text{Spatio-Temporal Cylinder}} \;\cap\; \underbrace{\Phi_{\text{phys}}(\text{SAR, MSI, VIIRS, RF, AIS, Seismic})}_{\text{Physical Trace}} \;\cap\; \underbrace{\Gamma_{\text{id}}(\text{Parcel, LEI, CIK, BSSID, ASN})}_{\text{Entity Graph}} \;\cap\; \underbrace{\Delta_{\text{gap}}(\text{Mandate} \neq \text{Physics})}_{\text{Negative Space}}$$
+
+| Module | Implementation | Live Protocols, Mathematics & Primary Data Sources |
+| :--- | :--- | :--- |
+| **`M0` · Reality Terminal** | `reality_terminal.py` | Calm, paper-and-ink instrumental web terminal (`127.0.0.1:8080`, Python 3 `ThreadingHTTPServer`, zero accounts, 2 mandatory anchors `event` + `suspicion`, footer-only attribution). |
+| **`M1` · Symmetric Self-Attestation** | `reality_core/m1_self_attestation.py` | `Read = Sensor-Attested Append-Only Write`: ephemeral `Ed25519` + `WebCrypto P-256`, keystroke timing entropy, 4–12 Hz physiological tremor DFT, PPG/ECG `RMSSD` & Baevsky Stress Index. |
+| **`M2` · Subsea Optical & Routing** | `reality_core/m2_subsea_routing.py` | Geodesic coupling to **MAREA**, **BRUSA**, **TELXIUS**, **Dunant**, **Grace Hopper**, **2Africa** & IXPs; live **RIPEstat BGP** (`AS12956` + target ASN), **Google DoH**, **CertSpotter CT Logs**, **TLS JA4S**, **GDELT v2**, **Federal Register**, **NARA v2**. |
+| **`M3` · DGGS & Physical Sensing** | `reality_core/m3_spatiotemporal_physics.py` | **Uber H3** (`r0..r15`, ~0.9 m²), **Google S2** (`L8..L30`), **MGRS 1m**, **Plus Codes**, `UTC / TAI / GPS Time / RFC 3161 DER`; live **OSM Nominatim**, **Element84 STAC** (`Sentinel-1 SAR` + `Sentinel-2 MSI`), **USGS / IRIS** seismic/blast waveforms, **NASA EONET**, **Open-Meteo**, InSAR/NDVI/SWIR/Archimedes draft & **RF TDOA** hyperbolic solver. |
+| **`M4` · Bio-Behavioral ZK Bridge** | `reality_core/m4_digital_twin_biometrics.py` | Edge-First `AES-256-GCM` circular ring buffer (`zero` central dossiers), anti-surveillance bulk-query blocker (`HTTP 403` + public WORM log), HRV `RMSSD` + 6-axis `IMU` jerk/cadence + Pattern-of-Life surprise + **Pedersen-Schnorr Fiat-Shamir ZK Proof**. |
+| **`M5` · Entity Graph & Negative Space** | `reality_core/m5_entity_negative_space.py` | Live **GLEIF LEI/UBO**, **SEC EDGAR**, **USAspending v2**, **Wikidata**; multi-hop graph traversal over **FollowTheMoney** (`207`), **ATLAS** (`174` dated events), **Deep-Black** (`289` triplets); cross-modal contradiction & Pearl `do()`-calculus SCM; **22-Cluster / 272-Definition `ZAFLA-WP-2026-1130-REV1` Matrix**. |
+| **`M6` · Bitemporal WORM Lakehouse** | `reality_core/m6_bitemporal_worm.py` | SQLite3 `WAL` (`synchronous=FULL`, `SQLSTATE 55000` triggers), Valid Time vs. Transaction Time retroactive history-rewrite detector, `SHA-256` + `BLAKE3` CAS + Merkle proofs, versioned **GeoParquet** snapshots + **DuckDB** time-travel SQL. |
+| **`M7` · Unified Repository Core** | `reality_core/m7_unified_repos.py`, `vendor_repos/` | Active zero-stub pipeline mounting `Daothecreator/VAKNAINSTARVERTHALOK`, `Daothecreator/An-instrument-of-unfailing-precision` (`casl_core` + Node 22 `CausalIR` 6-Core), and `Daothecreator/ABSOLUTE` (`absolute_runtime`, 24-pattern parser, C11 `absolute_stlc_core`, `BiCA`). |
+
+### Launch the Reality Terminal
+```bash
+python3 reality_terminal.py --host 127.0.0.1 --port 8080
+```
+
+---
+
+## 2. Sovereign AI-HPC Orchestration Layer (`424242-HPC` — Full Function Activation)
 
 | Sovereign Governance Attribute | Canonical Binding |
 | :--- | :--- |
@@ -17,30 +39,8 @@
 | **Activation Authorization** | Galactic Hyperspace Planning Council — `424242 HPC` |
 | **Issue Tracker Mode** | **Expanded** (`.github/ISSUE_TEMPLATE/` + SQLite3 WORM `governance/issue_tracker.py`) |
 
----
-
-## Architecture & Full-Stack Execution Pipeline
-
-$$\text{Formal Proof (Lean 4 / Coq / Isabelle / LCF)} \rightarrow \text{WORA Gate (Wasm / .NET CLR / ONNX)} \rightarrow \text{Smart Contract Gate (Solidity WORM)} \rightarrow \text{Hardware Guard (SVA)} \rightarrow \text{Exascale Compute (Frontier / Fugaku)} \rightarrow \text{Scientific Output (RHF / Plane-Wave DFT / PINN / Diffusion)}$$
-
-| Layer | Specification Component | Repository Implementation | Role in Architecture |
-| :--- | :--- | :--- | :--- |
-| **WORA Portability** | WebAssembly 1.0, .NET CoreCLR, ONNX Opset 18 | `engines/wora_wasm_clr_onnx.py`, `wora/` | Bit-exact cross-VM `checkMlsFlow`, SHA-256 WORM parity & portable CNN/PINN inference. |
-| **Formal Verification** | Lean 4 / Coq CIC / Isabelle HOL / LCF / CDCL | `formal/kernel_proof_checker.py`, `formal/smt_cdcl_solver.py` | Mechanical proof of `checkMlsFlow` non-interference (`0` undischarged assumptions, `UNSAT` counterexample search). |
-| **On-Chain WORM Gate** | `STRAP1EnclaveNetwork.sol` & `AlphabetIGWELManifold.sol` | `contracts/self_contained_evm.py`, `contracts/evm_gate_verifier.py` | $O(1)$ security label mediation & non-repudiable SHA-256 + SQLite3/PostgreSQL `SQLSTATE 55000` WORM receipts. |
-| **Silicon Hardware Guard** | SystemVerilog SVA & Dual-Rail Muller C-Element | `rtl/rli_ali_cds_guard.sv`, `rtl/sva_bmc_verifier.py`, `sdk/cpp/cds_guard_bridge.cpp` | Cycle-accurate exhaustive Bounded Model Checking (`4/4` SVA assertions proven across all reachable states). |
-| **Exascale Compute** | Frontier / Fugaku (`A64FX` Tofu-D) / LUMI / El Capitan / Aurora / JUPITER | `hpc/cpp_hpc_runtime.cpp`, `hpc/dispatch_scripts.py`, `hpc/jobs/` | Multi-threaded C++20 DGEMM runtime & native Slurm / PJM / Flux / PBS+DAOS exascale job scripts. |
-| **Quantum & DFT** | Plane-Wave DFT, B3LYP/STO-3G GTO, OpenQASM 3.0 | `engines/ab_initio_hf_solver.py`, `engines/plane_wave_dft_si.py`, `engines/quantum_dft_engines.py` | First-principles RHF SCF ($\text{H}_2$, $\text{HeH}^+$), Cohen-Bergstresser Si bandstructure, and 2-qubit Clifford+T Bell entanglement. |
-| **Neuro-Symbolic & AI** | Differentiable FOL, Helmholtz PINN, CNN, 3D Reverse Diffusion | `engines/neuro_symbolic_pinn.py`, `engines/vision_cnn_diffusion.py` | Gradient + ILP symbolic predicate learning, L-BFGS PDE residual minimization, and conditional $C_\alpha$ protein folding. |
-| **Consensus, KG & IBOR** | TrueTime 2PC Commit-Wait, Description Logic KG, IBOR, Zanzibar | `core/truetime_orcon_core.py`, `core/sovereign_truetime_casl_engine.cpp`, `core/logos_interpreted_logic.cpp`, `engines/knowledge_graph_ibor.py` | Marzullo quorum intersection, Spanner external consistency, ACT/360 + Exact Rational IBOR, and Zanzibar ReBAC. |
-| **Subsea & Hardware RoT** | TPM 2.0 ESYS, Linux IMA, MAREA / BRUSA / TELXIUS BPF Forensics | `attestation/zafla_attestation_engine.c`, `attestation/zafla_ringbuf_bridge.c`, `gateway/igwel_edam_gateway.cpp` | Native C11/C++20 hardware root-of-trust attestation and rolling SHA-256 subsea optical telemetry. |
-| **Governance, POL & DID** | W3C DID Core v1.0, `FLA-POL-2026-ZA01`, Expanded Issue Tracker | `policy/pol_did_engine.py`, `governance/issue_tracker.py`, `GOVERNANCE.md` | Ed25519 JCS cryptographic identity & policy proofs and event-sourced WORM issue tracking. |
-
----
-
-## Quickstart & Full-Stack Verification
-
+### Full-Stack Verification
 ```bash
-# Compile all 7 C11/C++20 binaries and run both end-to-end verification suites:
+# Compile all 8 native C11/C++20 binaries and run all 3 end-to-end verification suites:
 make test
 ```
