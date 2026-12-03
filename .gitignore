@@ -14,9 +14,12 @@ wora/clr/**/bin/
 wora/clr/**/obj/
 .dotnet/
 
-# SQLite WAL / SHM runtime journals
+# SQLite WAL / SHM runtime journals & live terminal lakehouse scratch
 *.db-wal
 *.db-shm
+worm/reality_bitemporal_worm.db
+worm/lakehouse/
+vendor_repos/zafla_bica/*.attractor
 
 # Temporary scratch
 /tmp/

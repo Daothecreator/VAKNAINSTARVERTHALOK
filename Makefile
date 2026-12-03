@@ -4,7 +4,7 @@ CXXFLAGS := -std=c++20 -O3 -Wall -Wextra -Werror
 CFLAGS := -std=c11 -O3 -Wall -Wextra
 SQLITE_LIB := -lsqlite3
 
-.PHONY: all binaries gateway test clean
+.PHONY: all binaries gateway terminal test clean
 
 all: binaries
 
@@ -15,7 +15,8 @@ binaries: \
 	build/cds_guard_bridge \
 	build/cpp_hpc_runtime \
 	build/zafla_ringbuf_bridge \
-	build/zafla_attestation_engine
+	build/zafla_attestation_engine \
+	build/absolute_stlc_core
 
 gateway: build/igwel_edam_gateway
 
@@ -47,10 +48,19 @@ build/zafla_attestation_engine: attestation/zafla_attestation_engine.c
 	@mkdir -p build
 	$(CC) $(CFLAGS) $< -o $@ -lssl -lcrypto -lcurl -ltss2-esys -ltss2-mu -ltss2-rc
 
+build/absolute_stlc_core: vendor_repos/absolute/c_core/test_core.c vendor_repos/absolute/c_core/core/stlc_policy_engine.c vendor_repos/absolute/c_core/utils/crypto_utils.c vendor_repos/absolute/c_core/utils/hash_table.c vendor_repos/absolute/c_core/utils/ring_buffer.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) -Wno-unused-parameter -Werror -Ivendor_repos/absolute/c_core $^ -o $@ -lssl -lcrypto -lpthread
+
+terminal: build/absolute_stlc_core
+	python3 reality_terminal.py
+
 test: binaries
 	./build/igwel_edam_gateway --self-test /tmp/igwel_worm_selftest.db
+	./build/absolute_stlc_core
 	python3 tests/run_full_verification.py
 	python3 run_full_stack_verification.py
+	python3 tests/run_reality_organism_verification.py
 
 clean:
 	rm -rf build /tmp/igwel_worm_selftest.db sdk/cpp/cds_guard_bridge hpc/cpp_hpc_runtime
