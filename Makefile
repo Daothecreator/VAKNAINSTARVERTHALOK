@@ -61,6 +61,7 @@ test: binaries
 	python3 tests/run_full_verification.py
 	python3 run_full_stack_verification.py
 	python3 tests/run_reality_organism_verification.py
+	python3 reality-verification-engine/tests/test_suite.py
 
 clean:
 	rm -rf build /tmp/igwel_worm_selftest.db sdk/cpp/cds_guard_bridge hpc/cpp_hpc_runtime

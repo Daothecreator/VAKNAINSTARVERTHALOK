@@ -17,8 +17,11 @@ wora/clr/**/obj/
 # SQLite WAL / SHM runtime journals & live terminal lakehouse scratch
 *.db-wal
 *.db-shm
+*.sqlite3-wal
+*.sqlite3-shm
 worm/reality_bitemporal_worm.db
 worm/lakehouse/
+reality-verification-engine/runtime/
 vendor_repos/zafla_bica/*.attractor
 
 # Temporary scratch
