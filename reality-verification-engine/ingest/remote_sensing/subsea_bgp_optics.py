@@ -14,7 +14,7 @@ import json
 import urllib.parse
 from typing import Any
 
-import h3
+from core.spatiotemporal._dggs_compat import h3_compat as h3
 
 from core.spatiotemporal.cylinder_engine import SpatiotemporalCylinder, haversine_distance_m
 from ingest.base_connector import (

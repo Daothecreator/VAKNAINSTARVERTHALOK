@@ -3,11 +3,13 @@
 
 Constructs:
 - `nodes.json`: Deduplicated canonical entities (LegalEntities, Vessels/Aircraft, Domains/ASNs,
-  Cadastral Parcels, Satellite/Seismic Physical Events, H3 Spatiotemporal Cells)
+  Cadastral Parcels, Satellite/Seismic Physical Events, H3 Spatiotemporal Cells, 13.10.1307 Entities,
+  and Global Primary Archive / SIGINT / Scientific Facility Nodes)
 - `edges.json`: Provenance-backed directed & symmetric edges (`ULTIMATE_PARENT_OF`, `FILED_WITH_SEC`,
-  `AWARDED_PROCUREMENT`, `ISSUED_TLS_CERT_FOR`, `RESOLVES_TO_IP`, `LOCATED_IN_H3`, `OBSERVED_IN_H3`)
+  `AWARDED_PROCUREMENT`, `ISSUED_TLS_CERT_FOR`, `RESOLVES_TO_IP`, `LOCATED_IN_H3`, `OBSERVED_IN_H3`,
+  `GLOBAL_ARCHIVE_MATCH`, `FACILITY_ANCHORED_AT_H3`)
 - `multihop_paths.json`: Exact bounded 2–10 hop shortest & cycle paths linking the Subject of Suspicion
-  to physical observations, corporate UBOs, and digital infrastructure.
+  to physical observations, corporate UBOs, sovereign/scientific archives, and digital infrastructure.
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ class EntityResolutionGraphEngine:
         cylinder_dict: dict[str, Any],
         normalized_records: list[dict[str, Any]],
         corpus_matches: dict[str, Any],
+        global_archive_matches: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         nodes_by_id: dict[str, dict[str, Any]] = {}
         edges: list[dict[str, Any]] = []
@@ -170,7 +173,16 @@ class EntityResolutionGraphEngine:
                                 add_node(san_node, "DOMAIN_NAME", san_clean)
                                 add_edge(cert_node, san_node, "SHARES_X509_SAN", rid)
 
-            elif layer in ("REMOTE_SENSING_SAR_EO", "REMOTE_SENSING_THERMAL", "SEISMIC_ACOUSTIC", "TRANSPONDERS_ADSB_RF", "REGISTRY_GEO_CADASTRE", "PHYSICAL_METEOROLOGY", "SUBSEA_BGP_OPTICS"):
+            elif layer in (
+                "REMOTE_SENSING_SAR_EO",
+                "REMOTE_SENSING_THERMAL",
+                "SEISMIC_ACOUSTIC",
+                "TRANSPONDERS_ADSB_RF",
+                "REGISTRY_GEO_CADASTRE",
+                "PHYSICAL_METEOROLOGY",
+                "SUBSEA_BGP_OPTICS",
+                "GLOBAL_ARCHIVE_CATALOG",
+            ):
                 label = (
                     rec.get("title")
                     or rec.get("name")
@@ -181,12 +193,41 @@ class EntityResolutionGraphEngine:
                     or rid
                 )
                 add_node(rid, layer, str(label), {k: v for k, v in rec.items() if k not in ("record_id", "source_layer")})
+                if layer == "GLOBAL_ARCHIVE_CATALOG" and rec.get("catalog_entry_id"):
+                    add_edge(f"gac:{rec['catalog_entry_id']}", rid, "EMITTED_LIVE_ARCHIVE_RECORD", layer)
                 if h9_hex:
                     add_edge(rid, f"h3:{h9_hex}", "OBSERVED_AT_H3_CELL", layer)
                 elif cylinder_dict.get("has_spatial_anchor"):
                     add_edge(rid, f"cylinder:{cylinder_dict['cylinder_id']}", "REGIONAL_CYLINDER_OBSERVATION", layer)
                 else:
                     add_edge(event_key, rid, "EVIDENTIARY_OBSERVATION", layer)
+
+        # Incorporate matched Global Primary Archive & SIGINT Facility nodes (7-Domain Catalog)
+        if global_archive_matches:
+            for g_entry in (global_archive_matches.get("matched_entries") or [])[:20]:
+                gid = f"gac:{g_entry['entry_id']}"
+                add_node(
+                    gid,
+                    "GLOBAL_ARCHIVE_FACILITY",
+                    f"{g_entry['entry_id']} · {g_entry['source_name']}",
+                    {
+                        "category_id": g_entry["category_id"],
+                        "category_name": g_entry["category_name"],
+                        "physical_facility": g_entry["physical_facility"],
+                        "access_boundary": g_entry["access_boundary"],
+                        "distance_km": g_entry.get("distance_km"),
+                        "cid_blake2b": g_entry["cid_blake2b"],
+                    },
+                )
+                if g_entry.get("matched_tokens"):
+                    add_edge(subj_key, gid, "GLOBAL_ARCHIVE_CATALOG_MATCH", "global_archive_catalog.json")
+                if g_entry.get("distance_km") is not None and cylinder_dict.get("has_spatial_anchor"):
+                    add_edge(f"cylinder:{cylinder_dict['cylinder_id']}", gid, "SPATIALLY_PROXIMATE_FACILITY", "global_archive_catalog.json")
+                p_coord = g_entry.get("primary_coordinate")
+                if p_coord and p_coord.get("h3_res9_hex"):
+                    h_cell = f"h3:{p_coord['h3_res9_hex']}"
+                    add_node(h_cell, "H3_RES9_CELL", f"H3 {p_coord['h3_res9_hex']}", {"h3_res9_u64": p_coord.get("h3_res9_u64"), "mgrs_1m": p_coord.get("mgrs_1m")})
+                    add_edge(gid, h_cell, "FACILITY_ANCHORED_AT_H3", "global_archive_catalog.json")
 
         # Incorporate matched 13.10.1307 entity network nodes & edges
         for en_node in corpus_matches.get("matched_entity_network_nodes", []):
@@ -244,6 +285,8 @@ class EntityResolutionGraphEngine:
             "DOMAIN_NAME",
             "NETWORK_ENDPOINT",
             "CORPUS_13101307_ENTITY",
+            "GLOBAL_ARCHIVE_FACILITY",
+            "GLOBAL_ARCHIVE_CATALOG",
             "JURISDICTION",
         }
 

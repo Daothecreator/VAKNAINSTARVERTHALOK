@@ -14,7 +14,7 @@ import json
 import os
 from typing import Any
 
-import h3
+from core.spatiotemporal._dggs_compat import h3_compat as h3
 
 from core.spatiotemporal.chronometry import _parse_single_iso_ns
 from core.spatiotemporal.cylinder_engine import SpatiotemporalCylinder

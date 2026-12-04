@@ -157,6 +157,7 @@ class BaseRealConnector:
 
         current_url = url
         t_start_ns = time.time_ns()
+        m_start_ns = time.monotonic_ns()
         tls_ver: str | None = None
         tls_ciph: str | None = None
         cert_sha256: str | None = None
@@ -212,6 +213,7 @@ class BaseRealConnector:
                     continue
 
                 t_end_ns = time.time_ns()
+                m_end_ns = time.monotonic_ns()
                 encoding = resp_headers.get("content-encoding", "").lower()
                 decoded_bytes = raw_payload
                 if encoding == "gzip" and raw_payload:
@@ -245,7 +247,7 @@ class BaseRealConnector:
                     http_status=status_code,
                     request_utc_ns=t_start_ns,
                     response_utc_ns=t_end_ns,
-                    latency_ms=(t_end_ns - t_start_ns) / 1e6,
+                    latency_ms=max(0.0, (m_end_ns - m_start_ns) / 1e6),
                     tls_version=tls_ver,
                     tls_cipher=tls_ciph,
                     tls_peer_cert_sha256=cert_sha256,
@@ -261,6 +263,7 @@ class BaseRealConnector:
             raise RuntimeError("Exceeded maximum HTTP redirects")
         except Exception as exc:
             t_end_ns = time.time_ns()
+            m_end_ns = time.monotonic_ns()
             err_bytes = json.dumps(
                 {"upstream_exception": type(exc).__name__, "detail": str(exc), "url": current_url},
                 sort_keys=True,
@@ -275,7 +278,7 @@ class BaseRealConnector:
                 http_status=0,
                 request_utc_ns=t_start_ns,
                 response_utc_ns=t_end_ns,
-                latency_ms=(t_end_ns - t_start_ns) / 1e6,
+                latency_ms=max(0.0, (m_end_ns - m_start_ns) / 1e6),
                 tls_version=tls_ver,
                 tls_cipher=tls_ciph,
                 tls_peer_cert_sha256=cert_sha256,

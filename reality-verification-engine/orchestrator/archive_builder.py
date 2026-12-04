@@ -11,8 +11,9 @@ Containing:
 - `02_spatiotemporal_cylinder.json`
 - `raw_captures/<connector_id>_meta.json` + `<connector_id>_raw.bin`
 - `projections/normalized_observations.json` + `projections/cylinder_observations.parquet`
-- `graph/{nodes.json, edges.json, multihop_paths.json, corpus_13101307_matches.json}`
+- `graph/{nodes.json, edges.json, multihop_paths.json, corpus_13101307_matches.json, global_archive_catalog_matches.json}`
 - `analysis/{gap_analysis.json, scm_counterfactual.json, spectral_dsp.json, edge_enclave_attestation.json}`
+- `hpc/sovereign_hpc_aip_manifest.json`
 - `manifest.json` (Dual-Signed with `Ed25519` + `SPHINCS+-SHA3-256`, Merkle Root & inclusion proof)
 - `verify_archive.py` (Zero-dependency offline cryptographic verifier)
 """
@@ -76,6 +77,8 @@ class ArchiveBuilder:
         scm_counterfactual: dict[str, Any],
         spectral_dsp: dict[str, Any],
         edge_attestation: dict[str, Any],
+        global_archive_matches: dict[str, Any] | None = None,
+        sovereign_hpc_aip: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         ts_dt = dt.datetime.fromtimestamp(timestamp_utc_ns / 1e9, tz=dt.timezone.utc)
         ts_compact = ts_dt.strftime("%Y%m%dT%H%M%SZ")
@@ -97,6 +100,11 @@ class ArchiveBuilder:
             "analysis/spectral_dsp.json": _pretty_json_bytes(spectral_dsp),
             "analysis/edge_enclave_attestation.json": _pretty_json_bytes(edge_attestation),
         }
+        if global_archive_matches is not None:
+            gac_serializable = {k: v for k, v in global_archive_matches.items() if k != "live_captures"}
+            payload_files["graph/global_archive_catalog_matches.json"] = _pretty_json_bytes(gac_serializable)
+        if sovereign_hpc_aip is not None:
+            payload_files["hpc/sovereign_hpc_aip_manifest.json"] = _pretty_json_bytes(sovereign_hpc_aip)
 
         for cap in raw_captures:
             safe_id = "".join(ch if (ch.isalnum() or ch in ("_", "-", ".")) else "_" for ch in cap.connector_id)
