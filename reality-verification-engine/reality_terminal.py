@@ -47,6 +47,7 @@ def create_request_handler(pipeline: RealityVerificationPipeline) -> type[BaseHT
         def do_GET(self) -> None:
             parsed = urllib.parse.urlsplit(self.path)
             route = parsed.path
+            qs = urllib.parse.parse_qs(parsed.query)
 
             if route in ("/", "/index.html"):
                 body = TERMINAL_HTML.encode("utf-8")
@@ -61,6 +62,7 @@ def create_request_handler(pipeline: RealityVerificationPipeline) -> type[BaseHT
             if route in ("/api/status", "/api/health"):
                 chain_status = pipeline.worm_ledger.verify_chain()
                 pipeline.corpus_bridge.ensure_loaded()
+                cat = pipeline.global_archives.load_catalog()
                 self._send_json(
                     HTTPStatus.OK,
                     {
@@ -71,10 +73,55 @@ def create_request_handler(pipeline: RealityVerificationPipeline) -> type[BaseHT
                         "ed25519_node_pubkey": pipeline.signer.ed25519_pubkey_hex,
                         "sphincs_sha3_256_node_pubkey": pipeline.signer.sphincs_pubkey_hex,
                         "worm_chain": chain_status,
+                        "zafla_liability_gate": pipeline.zafla_gate_status,
+                        "global_archive_catalog": {
+                            "total_categories": cat["total_categories"],
+                            "total_entries": cat["total_entries"],
+                            "geolocated_facility_count": cat["geolocated_facility_count"],
+                            "total_coordinate_anchors": cat.get("total_coordinate_anchors", 0),
+                            "boundary_summary": cat["boundary_summary"],
+                            "catalog_sha256": cat["catalog_sha256"],
+                        },
+                        "hpc_fabrics_ready": pipeline.hpc_export_summary["hpc_fabric_count"],
                         "vaknain_bundle_mount": pipeline.vaknain_mount_status,
                         "kernel_posture": pipeline.ebpf_tpm_bridge.inspect_host_kernel_posture(),
                     },
                 )
+                return
+
+            if route == "/api/catalog":
+                cat = pipeline.global_archives.load_catalog()
+                cat_filter = qs.get("category", [""])[0].strip()
+                q_filter = qs.get("q", [""])[0].strip().lower()
+                entries = cat["entries"]
+                if cat_filter.isdigit():
+                    entries = [e for e in entries if e["category_id"] == int(cat_filter)]
+                if q_filter:
+                    entries = [
+                        e
+                        for e in entries
+                        if q_filter in (
+                            f"{e['source_name']} {e['physical_facility']} {e['category_name']} {e['technical_architecture']}"
+                        ).lower()
+                    ]
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "policy_anchor": POLICY_ANCHOR,
+                        "catalog_sha256": cat["catalog_sha256"],
+                        "catalog_cid_blake2b": cat["catalog_cid_blake2b"],
+                        "total_entries": cat["total_entries"],
+                        "geolocated_facility_count": cat["geolocated_facility_count"],
+                        "total_coordinate_anchors": cat.get("total_coordinate_anchors", 0),
+                        "boundary_summary": cat["boundary_summary"],
+                        "returned_count": len(entries),
+                        "entries": entries,
+                    },
+                )
+                return
+
+            if route == "/api/hpc":
+                self._send_json(HTTPStatus.OK, pipeline.get_hpc_and_foundry_overview())
                 return
 
             if route == "/api/audit/receipts":

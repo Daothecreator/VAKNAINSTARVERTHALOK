@@ -19,8 +19,7 @@ import urllib.request
 from dataclasses import dataclass, asdict
 from typing import Any
 
-import h3
-import s2sphere
+from ._dggs_compat import h3_compat as h3, s2_compat as s2sphere
 
 # WGS84 Ellipsoid Constants
 _WGS84_A = 6378137.0

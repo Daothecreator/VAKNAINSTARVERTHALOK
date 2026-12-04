@@ -3,9 +3,11 @@
 
 Design & Constitutional Discipline (`FLA-POL-2026-ZA01`):
 - Palette: Warm archival paper `#f6f6f4`, crisp sheet `#ffffff`, charcoal ink `#1c1c1a`,
-  secondary ink `#5c5c56`, hairline borders `#e2e2dc`, calm slate accent `#2c3e50`.
+  secondary ink `#5c5c56`, hairline borders `#e2e2dc`, calm slate accent `#22303c`.
 - Zero dark/hacker/cyberpunk/matrix/neon clichés, zero accounts/logins, zero author name in header.
 - 5 clean inquiry fields (only `Event` and `Subject of Suspicion` required).
+- Full browsing & query correlation across the 7-Domain Global Archive Catalog (136 nodes,
+  214 DGGS WGS84 facility anchors) and 7 Sovereign HPC / Palantir Foundry OSv2 templates.
 - Prominent one-click `.zip` and `.tar.gz` Self-Verifying Evidence Archive downloads.
 - Single understated footer attribution line:
   `Author / Developer: Davyd Kochuhur (Zero Azimuth) · raresoundbox@gmail.com · FLA-POL-2026-ZA01`
@@ -19,7 +21,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Spatiotemporal, Physical &amp; Causal Verification Instrument — BiCA-ABSOLUTE v3.2</title>
-  <meta name="description" content="Deterministic spatiotemporal, remote-sensing, corporate UBO, and structural causal verification instrument producing self-verifying cryptographic evidence archives." />
+  <meta name="description" content="Deterministic spatiotemporal, remote-sensing, corporate UBO, 7-domain global archive catalog, and structural causal verification instrument producing self-verifying cryptographic evidence archives." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap" rel="stylesheet" />
@@ -48,9 +50,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
       --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -64,7 +64,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
     }
 
     .page-shell {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 36px 24px 56px;
     }
@@ -98,7 +98,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
     .protocol-strip {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -148,8 +148,10 @@ TERMINAL_HTML = """<!DOCTYPE html>
       color: var(--ink-secondary);
       margin: 0 0 16px 0;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .preset-bar {
@@ -190,9 +192,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
       gap: 18px 20px;
     }
 
-    .field-full {
-      grid-column: 1 / -1;
-    }
+    .field-full { grid-column: 1 / -1; }
 
     .field-group label {
       display: block;
@@ -210,7 +210,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
     }
 
     .field-group input,
-    .field-group textarea {
+    .field-group select {
       width: 100%;
       font-family: var(--font-sans);
       font-size: 14px;
@@ -223,7 +223,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
     }
 
     .field-group input:focus,
-    .field-group textarea:focus {
+    .field-group select:focus {
       outline: none;
       background: var(--bg-sheet);
       border-color: var(--accent-ink);
@@ -260,14 +260,8 @@ TERMINAL_HTML = """<!DOCTYPE html>
       transition: background-color 0.15s ease;
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
     .archive-banner {
       background: var(--bg-subtle);
@@ -300,9 +294,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
       transition: opacity 0.15s ease;
     }
 
-    .btn-download:hover {
-      opacity: 0.88;
-    }
+    .btn-download:hover { opacity: 0.88; }
 
     .btn-download-alt {
       display: inline-block;
@@ -377,10 +369,10 @@ TERMINAL_HTML = """<!DOCTYPE html>
       border-radius: 2px;
     }
 
-    .st-OK_DATA { background: var(--status-ok-bg); color: var(--status-ok-ink); }
-    .st-OK_EMPTY { background: var(--status-empty-bg); color: var(--status-empty-ink); }
-    .st-AUTH_REQUIRED { background: var(--status-auth-bg); color: var(--status-auth-ink); }
-    .st-UPSTREAM_ERROR { background: var(--status-err-bg); color: var(--status-err-ink); }
+    .st-OK_DATA, .st-PUBLIC_API { background: var(--status-ok-bg); color: var(--status-ok-ink); }
+    .st-OK_EMPTY, .st-PUBLIC_WEB_CATALOG, .st-PUBLIC_BULK_DOWNLOAD { background: var(--status-empty-bg); color: var(--status-empty-ink); }
+    .st-AUTH_REQUIRED, .st-AUTH_REQUIRED_API { background: var(--status-auth-bg); color: var(--status-auth-ink); }
+    .st-UPSTREAM_ERROR, .st-AIR_GAPPED_OFFLINE_ONLY, .st-PHYSICAL_VAULT_ONLY { background: var(--status-err-bg); color: var(--status-err-ink); }
 
     .mono-small {
       font-family: var(--font-mono);
@@ -399,9 +391,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
       font-size: 13.5px;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     footer.instrument-footer {
       margin-top: 44px;
@@ -416,12 +406,8 @@ TERMINAL_HTML = """<!DOCTYPE html>
     }
 
     @media (max-width: 760px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-      .sheet-panel {
-        padding: 18px 16px;
-      }
+      .form-grid { grid-template-columns: 1fr; }
+      .sheet-panel { padding: 18px 16px; }
     }
   </style>
 </head>
@@ -430,11 +416,12 @@ TERMINAL_HTML = """<!DOCTYPE html>
     <header class="instrument-header">
       <div class="instrument-title-group">
         <h1>Spatiotemporal, Physical &amp; Causal Verification Instrument</h1>
-        <p class="instrument-subtitle">Детерминированная верификация пространственно-временных цилиндров, физической телеметрии, реестров UBO и причинно-следственных графов</p>
+        <p class="instrument-subtitle">Детерминированная верификация пространственно-временных цилиндров, физической телеметрии, реестров UBO, 136 глобальных архивов и причинно-следственных графов</p>
       </div>
       <div class="protocol-strip">
         <span class="mono-tag" id="node-protocol-badge">BiCA-ABSOLUTE v3.2 · a8f3c9d2e1b40571</span>
-        <button type="button" class="btn-secondary" id="btn-inspect-worm">Журнал симметричного доступа (WORM)</button>
+        <button type="button" class="btn-secondary" id="btn-inspect-catalog">Каталог 136 архивов &amp; Sovereign HPC</button>
+        <button type="button" class="btn-secondary" id="btn-inspect-worm">Журнал WORM</button>
       </div>
     </header>
 
@@ -442,14 +429,16 @@ TERMINAL_HTML = """<!DOCTYPE html>
       <section class="sheet-panel" aria-labelledby="inquiry-heading">
         <div class="section-heading" id="inquiry-heading">
           <span>Параметры верификационного запроса</span>
-          <span class="mono-small">READ = APPEND-ONLY WORM WRITE</span>
+          <span class="mono-small">READ = APPEND-ONLY WORM WRITE · ZAFLA GATE ACTIVE</span>
         </div>
 
         <div class="preset-bar">
-          <span class="preset-label">Контрольные сценарии (100% live upstream):</span>
-          <button type="button" class="preset-chip" data-preset="transatlantic">Кабельный коридор MAREA &amp; корпоративный реестр</button>
-          <button type="button" class="preset-chip" data-preset="ricoh_ikon">Аудит поглощения &amp; SEC EDGAR (Ricoh / IKON)</button>
-          <button type="button" class="preset-chip" data-preset="deadend_1310">Проверка тупиковой сущности 13.10.1307 (IIXXMMXXI LLC)</button>
+          <span class="preset-label">Контрольные сценарии (100% real protocol execution):</span>
+          <button type="button" class="preset-chip" data-preset="transatlantic">Кабель MAREA &amp; Microsoft</button>
+          <button type="button" class="preset-chip" data-preset="nara_jfk">NARA JFK &amp; Declassification (College Park)</button>
+          <button type="button" class="preset-chip" data-preset="cern_nasa_doe">CERN, NASA NTRS &amp; DOE OSTI (Meyrin)</button>
+          <button type="button" class="preset-chip" data-preset="pine_gap">Pine Gap Air-Gapped Boundary Honesty</button>
+          <button type="button" class="preset-chip" data-preset="deadend_1310">Тупиковая сущность 13.10.1307 (IIXXMMXXI LLC)</button>
         </div>
 
         <form id="verification-form">
@@ -468,7 +457,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
             </div>
             <div class="field-group">
               <label for="input-time-window">Временное окно UTC <span class="req-mark">(опционально)</span></label>
-              <input id="input-time-window" name="time_window" type="text" placeholder="Напр.: 2026-10-01/2026-12-03 (по умолчанию последние 30 суток)" />
+              <input id="input-time-window" name="time_window" type="text" placeholder="Напр.: 2026-10-01/2026-12-04 (по умолчанию последние 30 суток)" />
             </div>
             <div class="field-group field-full">
               <label for="input-identifiers">Дополнительные идентификаторы: LEI, ASN, домен, IP, контейнер ISO 6346 <span class="req-mark">(опционально)</span></label>
@@ -477,13 +466,53 @@ TERMINAL_HTML = """<!DOCTYPE html>
           </div>
 
           <div class="form-actions">
-            <span class="invariant-note">Zero Simulation · Ed25519 + SPHINCS+-SHA3-256 · DuckDB Parquet</span>
+            <span class="invariant-note">Zero Simulation · Ed25519 + SPHINCS+-SHA3-256 · 136 Global Archives · 7 Sovereign HPC Fabrics</span>
             <button type="submit" class="btn-primary" id="btn-submit-verify">Выполнить верификацию и собрать архив доказательств</button>
           </div>
         </form>
       </section>
 
       <div id="error-box" class="error-callout hidden" role="alert"></div>
+
+      <section id="catalog-browser-panel" class="sheet-panel hidden" aria-labelledby="cat-browser-heading">
+        <div class="section-heading" id="cat-browser-heading">
+          <span>Индексированный реестр 136 глобальных архивов (7 доменов, 214 DGGS-координат) &amp; 7 HPC-фабрик</span>
+          <button type="button" class="btn-secondary" id="btn-close-catalog">Скрыть</button>
+        </div>
+        <div class="form-grid" style="margin-bottom: 14px;">
+          <div class="field-group">
+            <label for="filter-cat-domain">Домен каталога</label>
+            <select id="filter-cat-domain">
+              <option value="">Все 7 доменов (136 хранилищ)</option>
+              <option value="1">1. SIGINT Collection Systems, Intercept Stations &amp; Cyber Tools</option>
+              <option value="2">2. Intelligence Archives, Declassifications &amp; Continuity Enclaves</option>
+              <option value="3">3. Financial Clearing, Central Banks, Corporate &amp; Offshore</option>
+              <option value="4">4. Scientific Labs, Aerospace, Patent, Earth-Core, Polar &amp; Space</option>
+              <option value="5">5. Genomic, Clinical, Forensic DNA &amp; BSL Repositories</option>
+              <option value="6">6. Commercial Publishers, Data Brokers, Tech &amp; Blockchain/Leaks</option>
+              <option value="7">7. Ecclesiastical, Museum, University, Think-Tank &amp; Judicial</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="filter-cat-search">Поиск по названию, объекту или протоколу</label>
+            <input id="filter-cat-search" type="text" placeholder="Напр.: Fort Meade, CERN, SWIFT, Svalbard, Vatican..." />
+          </div>
+        </div>
+        <div id="catalog-hpc-meta" class="mono-small" style="margin-bottom: 10px;"></div>
+        <div style="max-height: 400px; overflow-y: auto; border: 1px solid var(--line-hairline);">
+          <table class="data-table" id="table-catalog-browser">
+            <thead>
+              <tr>
+                <th>ID / Домен</th>
+                <th>Источник / Система</th>
+                <th>Физический объект &amp; DGGS (H3 / MGRS)</th>
+                <th>Режим доступа</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
 
       <section id="worm-audit-panel" class="sheet-panel hidden" aria-labelledby="worm-heading">
         <div class="section-heading" id="worm-heading">
@@ -545,7 +574,28 @@ TERMINAL_HTML = """<!DOCTYPE html>
 
         <section class="sheet-panel">
           <div class="section-heading">
-            <span>4. Многошаговый граф сущностей (4–10 хопов) &amp; перекрёстная сверка с корпусом 13.10.1307</span>
+            <span>4. Глобальный каталог первоисточников (7 доменов, 136 узлов) &amp; Sovereign HPC / Foundry OSv2</span>
+            <span class="mono-small" id="res-gac-summary"></span>
+          </div>
+          <div id="res-gac-boundaries" style="margin-bottom: 12px;"></div>
+          <div style="overflow-x: auto;">
+            <table class="data-table" id="table-gac-matches">
+              <thead>
+                <tr>
+                  <th>ID / Источник</th>
+                  <th>Граница доступа</th>
+                  <th>Дистанция / DGGS</th>
+                  <th>Публичные API / FOIA-пути &amp; CIDv1</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="sheet-panel">
+          <div class="section-heading">
+            <span>5. Многошаговый граф сущностей (4–10 хопов) &amp; перекрёстная сверка с корпусом 13.10.1307</span>
             <span class="mono-small" id="res-graph-summary"></span>
           </div>
           <div id="res-paths-container"></div>
@@ -568,12 +618,26 @@ TERMINAL_HTML = """<!DOCTYPE html>
         time_window: "",
         identifiers: "AS8075, microsoft.com, CSQU3054383"
       },
-      ricoh_ikon: {
-        event: "Корпоративный аудит структуры владения UBO, отчётности SEC EDGAR и государственных контрактов",
-        subject: "RICOH COMPANY",
-        location: "35.6762, 139.6503",
+      nara_jfk: {
+        event: "Statutory declassification search across NARA College Park, JFK Assassination Records Collection & CIA CREST",
+        subject: "JFK Assassination Records",
+        location: "39.0006, -76.9592",
         time_window: "",
-        identifiers: "ricoh.com"
+        identifiers: "archives.gov"
+      },
+      cern_nasa_doe: {
+        event: "High-energy physics & aerospace repository verification across CERN Open Data, NASA NTRS & DOE OSTI",
+        subject: "CERN Higgs Boson",
+        location: "46.2330, 6.0557",
+        time_window: "",
+        identifiers: "cern.ch"
+      },
+      pine_gap: {
+        event: "Geosynchronous SIGINT downlink station & SAR overpass audit (Runtime Air-Gapped Boundary Honesty check)",
+        subject: "Pine Gap",
+        location: "-23.7989, 133.7369",
+        time_window: "",
+        identifiers: ""
       },
       deadend_1310: {
         event: "Проверка патентного холдинга и связанных юридических лиц на предмет координации (Dim 06 / Dim 12)",
@@ -605,6 +669,58 @@ TERMINAL_HTML = """<!DOCTYPE html>
     function kvCard(label, value) {
       return `<div class="kv-box"><div class="kv-label">${esc(label)}</div><div class="kv-val">${esc(value)}</div></div>`;
     }
+
+    async function loadCatalogBrowser() {
+      const catVal = document.getElementById("filter-cat-domain").value;
+      const qVal = document.getElementById("filter-cat-search").value;
+      const params = new URLSearchParams();
+      if (catVal) params.set("category", catVal);
+      if (qVal) params.set("q", qVal);
+
+      const [catResp, hpcResp] = await Promise.all([
+        fetch("/api/catalog?" + params.toString()),
+        fetch("/api/hpc")
+      ]);
+      const catData = await catResp.json();
+      const hpcData = await hpcResp.json();
+
+      const gate = hpcData.zafla_liability_gate || {};
+      document.getElementById("catalog-hpc-meta").innerHTML =
+        `Показано узлов: <strong>${esc(catData.returned_count)} / ${esc(catData.total_entries)}</strong> · ` +
+        `Геопривязано: <strong>${esc(catData.geolocated_facility_count)} объектов (${esc(catData.total_coordinate_anchors)} DGGS-точек)</strong> · ` +
+        `Sovereign HPC фабрик: <strong>${esc((hpcData.hpc_export_summary || {}).hpc_fabric_count)}</strong> (GB300, GH200, MI300A, MI250X, PVC) · ` +
+        `ZAFLA Gate: <strong>${esc(gate.verdict)} (WORM seq #${esc(gate.worm_seq_id)})</strong>`;
+
+      const tbody = document.querySelector("#table-catalog-browser tbody");
+      tbody.innerHTML = (catData.entries || []).map((e) => {
+        const c0 = (e.coordinates && e.coordinates[0]) ? e.coordinates[0] : null;
+        const coordLine = c0 ? `${esc(c0.h3_res9_hex)} · ${esc(c0.mgrs_1m)}` : "Распределённая сеть / вне геопривязки";
+        return `
+          <tr>
+            <td class="mono-small"><strong>${esc(e.entry_id)}</strong><br/>C${esc(e.category_id)}</td>
+            <td>
+              <div style="font-weight:500;">${esc(e.source_name)}</div>
+              <div class="mono-small">${esc(e.technical_architecture)}</div>
+            </td>
+            <td>
+              <div style="font-size:12.5px;">${esc(e.physical_facility)}</div>
+              <div class="mono-small">${coordLine}</div>
+            </td>
+            <td><span class="status-pill st-${esc(e.access_boundary)}">${esc(e.access_boundary)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("btn-inspect-catalog").addEventListener("click", () => {
+      document.getElementById("catalog-browser-panel").classList.remove("hidden");
+      loadCatalogBrowser();
+    });
+    document.getElementById("btn-close-catalog").addEventListener("click", () => {
+      document.getElementById("catalog-browser-panel").classList.add("hidden");
+    });
+    document.getElementById("filter-cat-domain").addEventListener("change", loadCatalogBrowser);
+    document.getElementById("filter-cat-search").addEventListener("input", loadCatalogBrowser);
 
     document.getElementById("btn-inspect-worm").addEventListener("click", async () => {
       const panel = document.getElementById("worm-audit-panel");
@@ -641,7 +757,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
       errBox.classList.add("hidden");
       btn.disabled = true;
       const origText = btn.textContent;
-      btn.textContent = "Выполняется протокольный сбор, сверка и SPHINCS+ подпись архива...";
+      btn.textContent = "Выполняется протокольный сбор, сверка с 136 архивами и SPHINCS+ подпись...";
 
       const payload = {
         event: document.getElementById("input-event").value,
@@ -679,7 +795,6 @@ TERMINAL_HTML = """<!DOCTYPE html>
       document.getElementById("res-archive-subtitle").textContent =
         `${d.archive.zip_filename} (${(d.archive.zip_size_bytes / 1024).toFixed(1)} KB) · Merkle Root: ${d.archive.merkle_root_sha256.slice(0, 24)}… · Самопроверка verify_archive.py: OK`;
 
-      const cyl = d.spatiotemporal.cylinder || {};
       const anc = d.spatiotemporal.spatial_anchor || {};
       const chr = d.spatiotemporal.chronometry || {};
       document.getElementById("res-cylinder-grid").innerHTML = [
@@ -688,7 +803,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
         kvCard("Хронометрия UTC / TAI / GPS", `${chr.utc_iso_ns} (±${(chr.uncertainty_ns / 1e6).toFixed(2)} ms)`),
         kvCard("Квитанция WORM (до запроса)", d.symmetric_access_receipt.worm_cid_blake2b),
         kvCard("Двойная подпись манифеста", `Ed25519 + ${d.archive.manifest_dual_seal.sphincs_algorithm}`),
-        kvCard("TPM 2.0 PCR 16 Attestation", d.edge_attestation.pcr16_register_sha256.slice(0, 32) + "…")
+        kvCard("Sovereign HPC & ZAFLA Gate", `${d.sovereign_hpc_aip.zafla_liability_gate.verdict} · ${d.sovereign_hpc_aip.hpc_fabric_count} HPC fabrics`)
       ].join("");
 
       const scm = d.scm_counterfactual;
@@ -701,7 +816,7 @@ TERMINAL_HTML = """<!DOCTYPE html>
         kvCard("Average Causal Effect (ACE)", dist.average_causal_effect_ace),
         kvCard("Границы PNS Tian–Pearl", `[${bnd.pns_sharp_lower}, ${bnd.pns_sharp_upper}]`),
         kvCard("Вектор разрывов Δ_gap", `${d.gap_analysis.contradiction_count} противоречий · ${d.gap_analysis.negative_space_count} зон молчания`),
-        kvCard("Сверка с корпусом 13.10.1307", `${d.corpus_13101307.matched_entity_nodes} узлов сети · ${d.corpus_13101307.matched_causal_nodes} узлов графа`)
+        kvCard("Глобальные архивы & 13.10.1307", `${d.global_archive_catalog.matched_count} архивов · ${d.corpus_13101307.matched_causal_nodes} узлов графа`)
       ].join("");
 
       const gapsHtml = [];
@@ -733,6 +848,40 @@ TERMINAL_HTML = """<!DOCTYPE html>
           </td>
         </tr>
       `).join("");
+
+      // Section 4: Global Archive Catalog Matches
+      const gac = d.global_archive_catalog || {};
+      document.getElementById("res-gac-summary").textContent =
+        `Совпадений: ${gac.matched_count || 0} из ${gac.catalog_total_entries || 136} · В радиусе 250 км: ${gac.spatial_match_count || 0}`;
+      document.getElementById("res-gac-boundaries").innerHTML = (gac.boundary_honesty_disclosures || []).map((b) =>
+        `<div style="padding:8px 12px; background:var(--status-auth-bg); color:var(--status-auth-ink); border-radius:3px; margin-bottom:6px; font-size:12.5px;">` +
+        `<strong>[${esc(b.status)}] ${esc(b.entry_id)} — ${esc(b.source_name)}:</strong> ${esc(b.reason)}` +
+        `</div>`
+      ).join("");
+
+      const gacTbody = document.querySelector("#table-gac-matches tbody");
+      const gEntries = gac.matched_entries || [];
+      if (gEntries.length === 0) {
+        gacTbody.innerHTML = `<tr><td colspan="4" class="mono-small">Прямых совпадений в каталоге 136 глобальных архивов не найдено.</td></tr>`;
+      } else {
+        gacTbody.innerHTML = gEntries.map((m) => {
+          const pc = m.primary_coordinate;
+          const distStr = m.distance_km != null ? `${m.distance_km} km` : "По токенам";
+          const dggsStr = pc ? `${pc.h3_res9_hex} · ${pc.mgrs_1m}` : "—";
+          const urlsStr = (m.public_urls || []).slice(0, 2).join(" | ") || "Air-gapped / Offline only";
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:500;">${esc(m.entry_id)} · ${esc(m.source_name)}</div>
+                <div class="mono-small">${esc(m.physical_facility)}</div>
+              </td>
+              <td><span class="status-pill st-${esc(m.access_boundary)}">${esc(m.access_boundary)}</span></td>
+              <td class="mono-small">${esc(distStr)}<br/>${esc(dggsStr)}</td>
+              <td class="mono-small">${esc(urlsStr)}<br/>CID: ${esc(m.cid_blake2b)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
 
       document.getElementById("res-graph-summary").textContent =
         `Узлов: ${d.graph_summary.node_count} · Рёбер: ${d.graph_summary.edge_count} · Путей (до ${d.graph_summary.max_discovered_hops} хопов): ${d.graph_summary.multihop_path_count}`;

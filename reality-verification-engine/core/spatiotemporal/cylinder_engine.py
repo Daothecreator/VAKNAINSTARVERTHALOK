@@ -15,7 +15,7 @@ import math
 from dataclasses import dataclass, asdict
 from typing import Any
 
-import h3
+from ._dggs_compat import h3_compat as h3
 
 from .dggs_index import SpatialAnchorRecord
 

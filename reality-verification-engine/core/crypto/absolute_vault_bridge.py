@@ -22,7 +22,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from argon2.low_level import Type, hash_secret_raw
+try:
+    from argon2.low_level import Type as _Argon2Type, hash_secret_raw as _argon2_hash_raw
+    ARGON2_BACKEND = "argon2id_rfc9106"
+except ImportError:
+    _Argon2Type = None
+    _argon2_hash_raw = None
+    ARGON2_BACKEND = "stdlib_scrypt_rfc7914"
+
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 
 from .bica_seal import blake2b_256_hex, cidv1_blake2b_256, jcs_canonicalize, sha256_hex
@@ -222,18 +229,23 @@ class AbsoluteVaultBridge:
         self.parallelism = parallelism
         self.audit_encyclopedia: dict[str, dict[str, Any]] = {}
 
-    def derive_key_argon2id(self, passphrase: bytes, salt_16b: bytes) -> bytes:
+    def derive_key_argon2id(self, passphrase: bytes, salt_16b: bytes, backend: str | None = None) -> bytes:
         if len(salt_16b) != 16:
-            raise ValueError("ABSOLUTE Vault requires a 16-byte Argon2id salt")
-        return hash_secret_raw(
-            secret=passphrase,
-            salt=salt_16b,
-            time_cost=self.iterations,
-            memory_cost=self.memory_mib * 1024,  # KiB
-            parallelism=self.parallelism,
-            hash_len=32,
-            type=Type.ID,
-        )
+            raise ValueError("ABSOLUTE Vault requires a 16-byte KDF salt")
+        chosen = backend or ARGON2_BACKEND
+        if chosen == "argon2id_rfc9106" and _argon2_hash_raw is not None and _Argon2Type is not None:
+            return _argon2_hash_raw(
+                secret=passphrase,
+                salt=salt_16b,
+                time_cost=self.iterations,
+                memory_cost=self.memory_mib * 1024,  # KiB
+                parallelism=self.parallelism,
+                hash_len=32,
+                type=_Argon2Type.ID,
+            )
+        # Mode A pure-stdlib RFC 7914 memory-hard Scrypt fallback (zero external deps)
+        n_param = 1 << 14  # 16384 (~16 MiB memory-hard cost)
+        return hashlib.scrypt(passphrase, salt=salt_16b, n=n_param, r=8, p=max(1, self.parallelism), maxmem=64 * 1024 * 1024, dklen=32)
 
     def seal_vault(
         self,
@@ -272,7 +284,8 @@ class AbsoluteVaultBridge:
         vault_doc = {
             "version": self.VAULT_VERSION,
             "kdf": {
-                "name": "argon2id",
+                "name": "argon2id" if ARGON2_BACKEND == "argon2id_rfc9106" else "scrypt_rfc7914",
+                "backend": ARGON2_BACKEND,
                 "memory_mib": self.memory_mib,
                 "iterations": self.iterations,
                 "parallelism": self.parallelism,
@@ -295,15 +308,15 @@ class AbsoluteVaultBridge:
     def unseal_vault(self, passphrase: str, vault_container: dict[str, Any]) -> dict[str, bytes]:
         kdf = vault_container["kdf"]
         salt = base64.b64decode(kdf["salt_b64"])
-        key = hash_secret_raw(
-            secret=passphrase.encode("utf-8"),
-            salt=salt,
-            time_cost=int(kdf["iterations"]),
-            memory_cost=int(kdf["memory_mib"]) * 1024,
-            parallelism=int(kdf["parallelism"]),
-            hash_len=32,
-            type=Type.ID,
-        )
+        backend = kdf.get("backend") or ("argon2id_rfc9106" if kdf.get("name") == "argon2id" else "stdlib_scrypt_rfc7914")
+        prev_m, prev_i, prev_p = self.memory_mib, self.iterations, self.parallelism
+        self.memory_mib = int(kdf["memory_mib"])
+        self.iterations = int(kdf["iterations"])
+        self.parallelism = int(kdf["parallelism"])
+        try:
+            key = self.derive_key_argon2id(passphrase.encode("utf-8"), salt, backend=backend)
+        finally:
+            self.memory_mib, self.iterations, self.parallelism = prev_m, prev_i, prev_p
         return self.unseal_vault_with_key(key, vault_container)
 
     def unseal_vault_with_key(self, raw_key_32b: bytes, vault_container: dict[str, Any]) -> dict[str, bytes]:
