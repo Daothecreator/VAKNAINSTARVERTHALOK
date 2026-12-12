@@ -621,11 +621,11 @@ class DualSigner:
                 key_seed_material = os.urandom(64)
                 key_file.write_text(key_seed_material.hex(), encoding="utf-8")
                 os.chmod(key_file, 0o600)
+            elif os.environ.get("BICA_SIGNING_SEED_HEX", "").strip():
+                key_seed_material = bytes.fromhex(os.environ["BICA_SIGNING_SEED_HEX"].strip())
             else:
-                # Deterministic node genesis-derived seed when running ephemeral stateless verification
-                key_seed_material = hashlib.sha3_512(
-                    f"{POLICY_ANCHOR}:{PROTOCOL_ID}:{GENESIS_NONCE}:{ORDER_ANCHOR}".encode("utf-8")
-                ).digest()
+                # Ephemeral CSPRNG signing key (never derived from public repository constants)
+                key_seed_material = os.urandom(64)
 
         ed_seed = hashlib.sha256(b"BICA_V3_2_ED25519:" + key_seed_material).digest()
         sphincs_seed = hashlib.shake_256(b"BICA_V3_2_SPHINCS_SHA3_256:" + key_seed_material).digest(48)

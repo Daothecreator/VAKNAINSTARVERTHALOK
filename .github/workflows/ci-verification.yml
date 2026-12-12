@@ -1,0 +1,85 @@
+name: Reproducible Verification & Security Audit CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-all-subsystems:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install native C11/C++20 & TPM2 build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            clang \
+            libssl-dev \
+            libsqlite3-dev \
+            libcurl4-openssl-dev \
+            libtss2-dev
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up .NET 10 / 8 SDK for WORA CoreCLR tests
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install Python verification dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install \
+            cryptography \
+            argon2-cffi \
+            numpy \
+            scipy \
+            duckdb \
+            pyarrow \
+            h3 \
+            s2sphere \
+            blake3 \
+            onnx \
+            onnxruntime \
+            wasmtime \
+            fastapi \
+            httpx
+
+      - name: Record exact toolchain versions
+        run: |
+          gcc --version | head -n 1
+          g++ --version | head -n 1
+          clang --version | head -n 1
+          python3 --version
+          node --version
+          dotnet --version
+
+      - name: Build native C11 & C++20 verification binaries
+        run: make binaries
+
+      - name: Run Issue #1 Security & Audit Regression Suite
+        run: python3 tests/test_issue1_audit_remediations.py
+
+      - name: Run Reality Verification Engine Suite (Mode A Pure Stdlib -I)
+        run: python3 -I reality-verification-engine/tests/test_suite.py
+
+      - name: Run Reality Verification Engine Suite (Mode B Full Lakehouse)
+        run: python3 reality-verification-engine/tests/test_suite.py
+
+      - name: Run Native C11/C++20 & Full-Stack Verification Suites
+        run: |
+          ./build/igwel_edam_gateway --self-test /tmp/igwel_worm_selftest.db
+          ./build/absolute_stlc_core
+          python3 tests/run_full_verification.py
+          python3 run_full_stack_verification.py
+          python3 tests/run_reality_organism_verification.py

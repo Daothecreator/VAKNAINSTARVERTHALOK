@@ -2,25 +2,34 @@
 """
 Expanded Sovereign WORM Issue Tracker & Architectural Cause Registry.
 
-Configured per Galactic Hyperspace Planning Council Activation 424242-HPC:
-  - System Architect / Ontologic Cause / CTO : Davyd Kochuhur / Zero Azimuth Vivifactor
-  - Principal Contact                        : raresoundbox@gmail.com
-  - GAIA ID                                  : 105528686593829564837
-  - Policy & DID                             : FLA-POL-2026-ZA01 | did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK
-
-Enforces append-only SQLite3 event-sourced WORM immutability (SQLSTATE 55000 triggers),
-rolling SHA-256 hash chaining, and Ed25519 cryptographic signatures signed by the CTO DID key.
+Security & WORM Safety Invariants (Issue #1 Audit Remediation):
+  - Never Unlinks Existing Databases: `initialize_and_verify_expanded_issue_tracker(db_path)`
+    strictly refuses to delete or overwrite any existing file (`FileExistsError`), preventing
+    accidental destruction of WORM/audit databases.
+  - Non-Derivable Signing Keys: Never derives signing keys from public repository constants.
+    Uses an external secret key if configured (`SOVEREIGN_DID_ED25519_SEED_HEX` / uncommitted
+    `~/.config/vaknain/sovereign_did_ed25519.seed`) or a per-database CSPRNG `os.urandom(32)`
+    ephemeral signing key whose public key (`signer_pubkey_hex`) is anchored in
+    `architect_governance_binding` and checked against `assert_pubkey_not_revoked`.
+  - Evidence-Bound Layer Statuses: Uses truthful verification labels
+    (`IMPLEMENTED_LOCALLY_VERIFIED`, `IMPLEMENTED_PARTIAL_VERIFIED`, `IMPLEMENTED`) tied strictly
+    to reproducible local/CI verification scope.
 """
 from __future__ import annotations
 
 import datetime
 import hashlib
 import json
+import os
 import sqlite3
 from pathlib import Path
 from typing import Any, Dict, List
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from policy.pol_did_engine import (
     ACTIVATION_CODE,
@@ -31,8 +40,9 @@ from policy.pol_did_engine import (
     PRINCIPAL_DESIGNATION,
     PRINCIPAL_EMAIL,
     PRINCIPAL_NAME,
+    assert_pubkey_not_revoked,
     canonical_jcs,
-    derive_sovereign_did_keypair,
+    load_or_provision_signing_keypair,
 )
 
 GENESIS_CHAIN_HASH = "0" * 64
@@ -57,93 +67,111 @@ EXPANDED_TAXONOMY_ISSUES: List[Dict[str, str]] = [
     {
         "issue_key": "ISS-424242-01",
         "layer": "L01-GOVERNANCE-POL-DID",
-        "title": "Sovereign CTO Policy (FLA-POL-2026-ZA01) & W3C DID Binding (GAIA 105528686593829564837)",
+        "title": "Sovereign CTO Policy (FLA-POL-2026-ZA01) & W3C DID Binding (External Secret Key Rotation)",
         "category": "ontologic-cause / governance",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Bind Davyd Kochuhur / Zero Azimuth Vivifactor (raresoundbox@gmail.com) as System Architect, Ontologic Cause, and CTO with Ed25519 W3C DID v1.0 & POL proofs.",
+        "status": "IMPLEMENTED_LOCALLY_VERIFIED",
+        "summary": "Verify Ed25519 W3C DID v1.0 & POL proofs signed by an external non-derivable secret key and enforce revocation of the legacy public-constant key.",
     },
     {
         "issue_key": "ISS-424242-02",
         "layer": "L02-WORA-WASM-CLR-ONNX",
         "title": "Platform-Independent WORA Execution Fabric (WebAssembly + .NET CoreCLR + ONNX Opset 18)",
         "category": "wora-portability",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Verify bit-exact checkMlsFlow across Wasmtime, Node V8 WebAssembly, .NET 10 CoreCLR CIL assembly, and ONNX Runtime scientific CNN+PINN graph.",
+        "status": "IMPLEMENTED_LOCALLY_VERIFIED",
+        "summary": "Reproducibly verify checkMlsFlow parity across Wasmtime, Node V8 WebAssembly, .NET CoreCLR CIL assembly, and ONNX Runtime in local/CI tests.",
     },
     {
         "issue_key": "ISS-424242-03",
         "layer": "L03-FORMAL-PROOF-KERNEL",
-        "title": "Formal Non-Interference Proofs (Lean 4 / Coq CIC / Isabelle HOL / LCF Kernel / SMT-CDCL)",
+        "title": "MLS Non-Interference Proof Artifacts (.lean / .v / .thy) & Local Python LCF / CDCL Checkers",
         "category": "formal-verification",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Discharge 100% of MLS non-interference assumptions in TrustedKernel LCF, audit .lean/.v/.thy for zero holes, and prove UNSAT counterexample search via CDCL.",
+        "status": "IMPLEMENTED_PARTIAL_VERIFIED",
+        "summary": "Execute Python LCF TrustedKernel and CDCL UNSAT counterexample checks in CI; external Lean 4 / Coq / Isabelle proof-assistant builds require separate theorem-prover toolchains.",
     },
     {
         "issue_key": "ISS-424242-04",
         "layer": "L04-SOLIDITY-EVM-WORM-GATE",
-        "title": "On-Chain Liability Gate STRAP1EnclaveNetwork.sol & AlphabetIGWELManifold.sol",
+        "title": "Solidity Contracts STRAP1EnclaveNetwork.sol & Local EVM Semantics Verifier",
         "category": "smart-contract-worm",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Enforce O(1) enclave label lookup, SHA-256 precompile WORM receipt generation, and rliAliCdsGuard trust boundary.",
+        "status": "IMPLEMENTED_PARTIAL_VERIFIED",
+        "summary": "Verify contract label-flow and SHA-256 receipt logic via local reference EVM tests; contracts are not deployed on a public EVM network.",
     },
     {
         "issue_key": "ISS-424242-05",
         "layer": "L05-SILICON-RTL-SVA-GUARD",
-        "title": "SystemVerilog Hardware Guard rli_ali_cds_guard.sv & Exhaustive SVA Bounded Model Check",
+        "title": "SystemVerilog RTL rli_ali_cds_guard.sv & Python State-Space SVA Model Checker",
         "category": "hardware-rtl-sva",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Verify 4/4 SVA safety properties across all reachable states and dual-rail Muller C-element transitions with zero counterexamples.",
+        "status": "IMPLEMENTED_PARTIAL_VERIFIED",
+        "summary": "Verify RTL state-transition properties via local Python bounded model checker; commercial EDA formal signoff and physical ASIC synthesis are not performed.",
     },
     {
         "issue_key": "ISS-424242-06",
         "layer": "L06-EXASCALE-HPC-DISPATCH",
-        "title": "Exascale Compute Fabric Dispatch (Frontier / Fugaku A64FX / LUMI / El Capitan / Aurora / JUPITER)",
+        "title": "Local C++20 Multi-Threaded Runtime & HPC Batch Script Generators (Slurm / Flux / PBS)",
         "category": "exascale-hpc-424242",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Activate native C++20 multi-threaded DGEMM runtime and Slurm/Flux/PJM/PBS exascale job generators under 424242-HPC approval.",
+        "status": "IMPLEMENTED",
+        "summary": "Compile local C++20 runtime and generate batch templates for Frontier, LUMI, El Capitan, Aurora, JUPITER, Isambard-AI, and Sferical One; workloads have not been executed on remote supercomputers.",
     },
     {
         "issue_key": "ISS-424242-07",
         "layer": "L07-AB-INITIO-DFT-QUANTUM",
-        "title": "First-Principles Ab Initio RHF STO-3G, Plane-Wave Silicon DFT & OpenQASM 3.0 Bell Circuit",
+        "title": "Reference RHF STO-3G, Empirical Plane-Wave Silicon Bandstructure & 2-Qubit Statevector Solvers",
         "category": "quantum-chemistry-dft",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Execute analytical Boys-function RHF SCF (H2, HeH+), Cohen-Bergstresser plane-wave Si bandstructure, and 2-qubit Clifford+T entanglement.",
+        "status": "IMPLEMENTED_LOCALLY_VERIFIED",
+        "summary": "Execute local numerical reference solvers for H2/HeH+ STO-3G RHF, silicon empirical pseudopotential bands, and 2-qubit Bell circuit alongside QE/Gaussian input deck generators.",
     },
     {
         "issue_key": "ISS-424242-08",
         "layer": "L08-NEURO-SYMBOLIC-PINN-DIFFUSION",
-        "title": "Differentiable FOL Neuro-Symbolic Layer, Helmholtz L-BFGS PINN, CNN & 3D Protein Reverse Diffusion",
+        "title": "Reference Differentiable FOL Layer, 1D Helmholtz L-BFGS-B PINN, CNN & Toy Backbone Diffusion",
         "category": "scientific-ai",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Verify FOL rule induction accuracy 1.0, Helmholtz PDE residual L2 convergence, and conditional C-alpha protein backbone reverse diffusion.",
+        "status": "IMPLEMENTED_LOCALLY_VERIFIED",
+        "summary": "Reproducibly verify small-scale FOL rule induction, 1D Helmholtz PDE residual convergence, CNN forward parity, and toy 3D coordinate reverse diffusion in local tests.",
     },
     {
         "issue_key": "ISS-424242-09",
         "layer": "L09-TRUETIME-IBOR-ZANZIBAR",
-        "title": "TrueTime Marzullo 2PC Commit-Wait, Description Logic KG, Exact IBOR Ledger & Zanzibar ReBAC",
+        "title": "Single-Node Reference Marzullo Interval Quorum, Rational IBOR Ledger & Zanzibar ReBAC",
         "category": "distributed-consensus-ibor",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Verify Marzullo quorum intersection, Spanner external consistency s1 < s2, ACT/360 + Rational Diamond IBOR, and C++20 Zanzibar ReBAC.",
+        "status": "IMPLEMENTED_LOCALLY_VERIFIED",
+        "summary": "Verify single-node C++20 and Python reference implementations of Marzullo intersection, commit-wait ordering, exact Fraction IBOR accounting, and ReBAC graph evaluation.",
     },
     {
         "issue_key": "ISS-424242-10",
         "layer": "L10-ZAFLA-SUBSEA-ATTESTATION",
-        "title": "ZAFLA TPM 2.0 ESYS Hardware Attestation & MAREA/BRUSA/TELXIUS Subsea Ring-Buffer Forensics",
+        "title": "C11 libtss2 Build, Software-Enclave TPMS_ATTEST Quote Verifier & Public BGP/STAC Telemetry",
         "category": "subsea-hardware-attestation",
-        "status": "ACTIVE_VERIFIED",
-        "summary": "Compile C11 TPM2/IMA attestation engine and verify 64-byte BPF ring-buffer telemetry across MAREA, BRUSA, and TELXIUS optical corridors.",
+        "status": "IMPLEMENTED_PARTIAL_VERIFIED",
+        "summary": "Compile C11 libtss2/OpenSSL attestation binaries and verify software-enclave PCR 16 quotes plus public RIPEstat/PeeringDB/STAC endpoints; physical hardware TPM 2.0 is absent in cloud VMs.",
     },
 ]
+
+
+def _resolve_tracker_signing_key(
+    signing_key: Ed25519PrivateKey | None = None,
+) -> tuple[Ed25519PrivateKey, bytes]:
+    if signing_key is not None:
+        pub_b = signing_key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        assert_pubkey_not_revoked(pub_b)
+        return signing_key, pub_b
+    try:
+        priv, _, pub_b = load_or_provision_signing_keypair(provision_if_missing=False)
+        return priv, pub_b
+    except FileNotFoundError:
+        # Ephemeral CSPRNG key for isolated test/CI runs without external secret store
+        priv = Ed25519PrivateKey.from_private_bytes(os.urandom(32))
+        pub_b = priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        assert_pubkey_not_revoked(pub_b)
+        return priv, pub_b
 
 
 class ExpandedSovereignIssueTracker:
     """Append-only SQLite3 WORM + Ed25519 issue tracker bound to System Architect / Ontologic Cause."""
 
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, signing_key: Ed25519PrivateKey | None = None) -> None:
         self.db_path = db_path
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._priv, self._pub, self._pub_bytes = derive_sovereign_did_keypair()
+        self._priv, self._pub_bytes = _resolve_tracker_signing_key(signing_key)
         self.conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         self._init_schema()
 
@@ -160,6 +188,7 @@ class ExpandedSovereignIssueTracker:
                 roles_json TEXT NOT NULL,
                 policy_id TEXT NOT NULL,
                 activation_code TEXT NOT NULL,
+                signer_pubkey_hex TEXT NOT NULL,
                 ed25519_sig TEXT NOT NULL
             );
 
@@ -193,14 +222,17 @@ class ExpandedSovereignIssueTracker:
             END;
             """
         )
-        cur = self.conn.execute("SELECT COUNT(*) FROM architect_governance_binding")
-        if cur.fetchone()[0] == 0:
+        row = self.conn.execute(
+            "SELECT signer_pubkey_hex FROM architect_governance_binding WHERE binding_id = 1"
+        ).fetchone()
+        if row is None:
             sig = self._priv.sign(canonical_jcs(DEFAULT_ARCHITECT_RECORD)).hex()
             self.conn.execute(
                 """
                 INSERT INTO architect_governance_binding (
-                    binding_id, gaia_id, full_name, designation, email, did, roles_json, policy_id, activation_code, ed25519_sig
-                ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    binding_id, gaia_id, full_name, designation, email, did,
+                    roles_json, policy_id, activation_code, signer_pubkey_hex, ed25519_sig
+                ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     GAIA_ID,
@@ -211,10 +243,15 @@ class ExpandedSovereignIssueTracker:
                     json.dumps(DEFAULT_ARCHITECT_RECORD["assigned_roles"]),
                     POLICY_ID,
                     ACTIVATION_CODE,
+                    self._pub_bytes.hex(),
                     sig,
                 ),
             )
             self.conn.commit()
+        else:
+            # Bind verification public key to the database's persisted non-revoked signer public key
+            self._pub_bytes = bytes.fromhex(row[0])
+            assert_pubkey_not_revoked(self._pub_bytes)
 
     def append_issue(
         self,
@@ -226,6 +263,10 @@ class ExpandedSovereignIssueTracker:
         summary: str,
         timestamp_utc: str = "2026-12-02T00:00:00Z",
     ) -> Dict[str, Any]:
+        signer_pub_now = self._priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        if signer_pub_now != self._pub_bytes:
+            raise PermissionError("Active private key does not match existing database signer_pubkey_hex")
+
         row = self.conn.execute(
             "SELECT event_hash FROM expanded_issue_events ORDER BY seq_id DESC LIMIT 1"
         ).fetchone()
@@ -305,6 +346,7 @@ class ExpandedSovereignIssueTracker:
         return [dict(zip(cols, r)) for r in cur.fetchall()]
 
     def verify_integrity(self) -> Dict[str, Any]:
+        assert_pubkey_not_revoked(self._pub_bytes)
         pub = Ed25519PublicKey.from_public_bytes(self._pub_bytes)
         rows = self.list_issues()
         prev = GENESIS_CHAIN_HASH
@@ -344,6 +386,7 @@ class ExpandedSovereignIssueTracker:
             "did": PRIMARY_DID,
             "policy_id": POLICY_ID,
             "activation_code": ACTIVATION_CODE,
+            "signer_pubkey_hex": self._pub_bytes.hex(),
             "total_expanded_issues": len(rows),
             "head_chain_hash": prev,
             "worm_sqlstate_55000_verified": worm_trigger_ok,
@@ -351,16 +394,27 @@ class ExpandedSovereignIssueTracker:
         }
 
 
-def initialize_and_verify_expanded_issue_tracker(db_path: Path) -> Dict[str, Any]:
+def initialize_and_verify_expanded_issue_tracker(
+    db_path: Path,
+    signing_key: Ed25519PrivateKey | None = None,
+) -> Dict[str, Any]:
+    """Initialize a brand-new WORM issue tracker database; NEVER unlinks or overwrites an existing file."""
     if db_path.exists():
-        db_path.unlink()
-    tracker = ExpandedSovereignIssueTracker(db_path)
-    tracker.bootstrap_expanded_taxonomy()
-    summary = tracker.verify_integrity()
-    tracker.conn.close()
-    return summary
+        raise FileExistsError(
+            f"WORM safety guard: refusing to unlink or overwrite existing database at {db_path}. "
+            "Supply a new path or open existing databases directly via ExpandedSovereignIssueTracker(db_path)."
+        )
+    tracker = ExpandedSovereignIssueTracker(db_path, signing_key=signing_key)
+    try:
+        tracker.bootstrap_expanded_taxonomy()
+        return tracker.verify_integrity()
+    finally:
+        tracker.conn.close()
 
 
 if __name__ == "__main__":
-    db = Path(__file__).resolve().parent.parent / "worm" / "expanded_issue_tracker.db"
-    print(json.dumps(initialize_and_verify_expanded_issue_tracker(db), indent=2))
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as _tmp:
+        _db = Path(_tmp) / "expanded_issue_tracker_verify.db"
+        print(json.dumps(initialize_and_verify_expanded_issue_tracker(_db), indent=2))

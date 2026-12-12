@@ -58,9 +58,11 @@ terminal: build/absolute_stlc_core
 test: binaries
 	./build/igwel_edam_gateway --self-test /tmp/igwel_worm_selftest.db
 	./build/absolute_stlc_core
+	python3 tests/test_issue1_audit_remediations.py
 	python3 tests/run_full_verification.py
 	python3 run_full_stack_verification.py
 	python3 tests/run_reality_organism_verification.py
+	python3 -I reality-verification-engine/tests/test_suite.py
 	python3 reality-verification-engine/tests/test_suite.py
 
 clean:

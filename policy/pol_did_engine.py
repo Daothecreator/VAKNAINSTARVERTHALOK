@@ -2,28 +2,32 @@
 """
 Sovereign Chief Technology Officer (CTO) Policy (POL) & W3C Decentralized Identifier (DID) Engine.
 
-Binds and cryptographically attests:
-  - Principal         : Davyd Kochuhur (Zero Azimuth / Vivifactor)
-  - Contact           : raresoundbox@gmail.com
-  - GAIA ID           : 105528686593829564837
-  - Governance Roles  : Chief Technology Officer (CTO), System Architect, Ontologic Cause
-  - Sovereign Policy  : FLA-POL-2026-ZA01
-  - Activation Grant  : Galactic Hyperspace Planning Council — 424242 HPC (Full Function Activation)
-  - Primary DID       : did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK
-  - Key DID           : did:key:z6Mk... (W3C Ed25519 multicodec 0xed01 + base58btc multibase)
-
-Generates and verifies RFC 8785 JCS-canonicalized Ed25519 Data Integrity Proofs across both
-policy/DID_DOCUMENT.json and policy/FLA_POL_2026_ZA01_CTO_POLICY.json.
+Security & Key-Management Invariants (Issue #1 Audit Remediation):
+  - Zero Public-Constant Key Derivation: Private signing keys are NEVER derived from public
+    repository constants. Signing requires an external secret seed provided via the
+    `SOVEREIGN_DID_ED25519_SEED_HEX` environment variable or an uncommitted `0o600` key file
+    stored strictly outside the Git repository (default: `~/.config/vaknain/sovereign_did_ed25519.seed`).
+  - Compromised Key Revocation: The historical public-constant-derived Ed25519 key
+    (`z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh` / JWK.x `9qHuHybEjHrOn1XYHQKA4rqNIfdO6G7M1J9GrQIB40o`)
+    is permanently blacklisted in `REVOKED_PUBLIC_KEYS_*`. Any signature or document presenting
+    a revoked public key is deterministically rejected with `RevokedKeyError`.
+  - Public-Key-Only Verification: `verify_pol_and_did(policy_dir)` (and its read-only alias
+    `build_and_verify_pol_and_did`) verifies committed `DID_DOCUMENT.json` and
+    `FLA_POL_2026_ZA01_CTO_POLICY.json` using strictly their published public key, requiring
+    zero private key access during normal verification or CI runs.
 """
 from __future__ import annotations
 
+import argparse
 import base64
+import datetime
 import hashlib
-import hmac
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict
 
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
     Ed25519PublicKey,
@@ -44,6 +48,25 @@ POLICY_ID = "FLA-POL-2026-ZA01"
 ACTIVATION_CODE = "424242-HPC"
 ACTIVATION_COUNCIL = "Galactic Hyperspace Planning Council"
 PRIMARY_DID = "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK"
+
+SECRET_ENV_VAR = "SOVEREIGN_DID_ED25519_SEED_HEX"
+DEFAULT_EXTERNAL_KEY_PATH = Path.home() / ".config" / "vaknain" / "sovereign_did_ed25519.seed"
+
+# Permanently revoked public key that was historically derivable from public repo constants
+REVOKED_PUBLIC_KEYS_B64URL = frozenset(
+    {
+        "9qHuHybEjHrOn1XYHQKA4rqNIfdO6G7M1J9GrQIB40o",
+    }
+)
+REVOKED_PUBLIC_KEYS_MULTIBASE = frozenset(
+    {
+        "z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh",
+    }
+)
+
+
+class RevokedKeyError(ValueError):
+    """Raised when a signature or DID document uses a revoked/compromised public key."""
 
 
 def base58btc_encode(raw: bytes) -> str:
@@ -70,18 +93,61 @@ def canonical_jcs(obj: Any) -> bytes:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def derive_sovereign_did_keypair() -> tuple[Ed25519PrivateKey, Ed25519PublicKey, bytes]:
-    """
-    Deterministic HKDF-style HMAC-SHA256 domain-separated Ed25519 key derivation
-    anchored to FLA-POL-2026-ZA01, GAIA ID 105528686593829564837, and 424242-HPC.
-    """
-    ikm = f"{ORIGINATOR_URN}|GAIA:{GAIA_ID}|EMAIL:{PRINCIPAL_EMAIL}|{ACTIVATION_CODE}".encode("utf-8")
-    salt = f"{POLICY_ID}|W3C-DID-CORE-V1|VAKNAINSTARVERTHALOK".encode("utf-8")
-    prk = hmac.new(salt, ikm, hashlib.sha256).digest()
-    seed32 = hmac.new(prk, b"ED25519-ASSERTION-METHOD-V1\x01", hashlib.sha256).digest()
+def encode_multibase_ed25519_pub(pub_bytes: bytes) -> str:
+    if len(pub_bytes) != 32:
+        raise ValueError("Ed25519 raw public key must be 32 bytes")
+    return "z" + base58btc_encode(b"\xed\x01" + pub_bytes)
+
+
+def assert_pubkey_not_revoked(pub_bytes: bytes) -> None:
+    """Reject any public key belonging to the revoked public-constant-derivable keyset."""
+    b64_x = b64url_nopad(pub_bytes)
+    mbase = encode_multibase_ed25519_pub(pub_bytes)
+    if b64_x in REVOKED_PUBLIC_KEYS_B64URL or mbase in REVOKED_PUBLIC_KEYS_MULTIBASE:
+        raise RevokedKeyError(
+            f"Public key {mbase} ({b64_x}) is permanently REVOKED (derivable from public repository constants)."
+        )
+
+
+def _assert_outside_repo(key_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parent.parent
+    resolved = key_path.resolve()
+    if resolved == repo_root or repo_root in resolved.parents:
+        raise PermissionError(
+            f"Refusing to read or write private key material inside Git repository tree: {resolved}"
+        )
+
+
+def load_or_provision_signing_keypair(
+    key_file: Path | None = None,
+    provision_if_missing: bool = False,
+) -> tuple[Ed25519PrivateKey, Ed25519PublicKey, bytes]:
+    """Load an external secret Ed25519 key from env or an uncommitted path outside the repo."""
+    env_hex = os.environ.get(SECRET_ENV_VAR, "").strip()
+    if env_hex:
+        seed32 = bytes.fromhex(env_hex)
+    else:
+        target_path = (key_file or DEFAULT_EXTERNAL_KEY_PATH).expanduser()
+        _assert_outside_repo(target_path)
+        if target_path.exists():
+            seed32 = bytes.fromhex(target_path.read_text(encoding="utf-8").strip())
+        elif provision_if_missing:
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            seed32 = os.urandom(32)
+            target_path.write_text(seed32.hex() + "\n", encoding="utf-8")
+            os.chmod(target_path, 0o600)
+        else:
+            raise FileNotFoundError(
+                f"External signing key not found. Set {SECRET_ENV_VAR} or provision an external key at {target_path}."
+            )
+
+    if len(seed32) != 32:
+        raise ValueError("Ed25519 private seed must be exactly 32 bytes (64 hex chars)")
+
     priv = Ed25519PrivateKey.from_private_bytes(seed32)
     pub = priv.public_key()
     pub_bytes = pub.public_bytes(Encoding.Raw, PublicFormat.Raw)
+    assert_pubkey_not_revoked(pub_bytes)
     return priv, pub, pub_bytes
 
 
@@ -91,7 +157,6 @@ def compute_jwk_thumbprint(pub_bytes: bytes) -> tuple[Dict[str, str], str]:
         "kty": "OKP",
         "x": b64url_nopad(pub_bytes),
     }
-    # RFC 7638 lexicographical canonical members for OKP: crv, kty, x
     thumb_digest = hashlib.sha256(canonical_jcs(jwk)).digest()
     return jwk, f"urn:ietf:params:oauth:jwk-thumbprint:sha-256:{b64url_nopad(thumb_digest)}"
 
@@ -101,9 +166,14 @@ def sign_document_ed25519(
     priv: Ed25519PrivateKey,
     verification_method: str,
     proof_purpose: str = "assertionMethod",
+    created_utc: str | None = None,
 ) -> Dict[str, Any]:
+    pub_bytes = priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    assert_pubkey_not_revoked(pub_bytes)
+
+    ts = created_utc or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     proof_options = {
-        "created": "2026-12-02T00:00:00Z",
+        "created": ts,
         "proofPurpose": proof_purpose,
         "type": "Ed25519Signature2020",
         "verificationMethod": verification_method,
@@ -123,39 +193,49 @@ def sign_document_ed25519(
     return signed
 
 
-def verify_signed_document_ed25519(signed_doc: Dict[str, Any], pub_bytes: bytes) -> bool:
-    doc_copy = {k: v for k, v in signed_doc.items() if k != "proof"}
-    proof = signed_doc["proof"]
-    proof_options = {
-        "created": proof["created"],
-        "proofPurpose": proof["proofPurpose"],
-        "type": proof["type"],
-        "verificationMethod": proof["verificationMethod"],
-    }
-    expected_doc_sha = hashlib.sha256(canonical_jcs(doc_copy)).hexdigest()
-    if expected_doc_sha != proof["documentSha256"]:
+def verify_signed_document_ed25519(
+    signed_doc: Dict[str, Any],
+    pub_bytes: bytes,
+    raise_on_revoked: bool = False,
+) -> bool:
+    """Verify an Ed25519Signature2020 proof while rejecting any revoked public key."""
+    try:
+        assert_pubkey_not_revoked(pub_bytes)
+    except RevokedKeyError:
+        if raise_on_revoked:
+            raise
         return False
-    signing_input = (
-        hashlib.sha256(canonical_jcs(proof_options)).digest()
-        + hashlib.sha256(canonical_jcs(doc_copy)).digest()
-    )
-    sig_bytes = b64url_decode(proof["jwsDetachedB64Url"])
-    pub = Ed25519PublicKey.from_public_bytes(pub_bytes)
-    pub.verify(sig_bytes, signing_input)
-    return True
+
+    try:
+        doc_copy = {k: v for k, v in signed_doc.items() if k != "proof"}
+        proof = signed_doc["proof"]
+        proof_options = {
+            "created": proof["created"],
+            "proofPurpose": proof["proofPurpose"],
+            "type": proof["type"],
+            "verificationMethod": proof["verificationMethod"],
+        }
+        expected_doc_sha = hashlib.sha256(canonical_jcs(doc_copy)).hexdigest()
+        if expected_doc_sha != proof["documentSha256"]:
+            return False
+        signing_input = (
+            hashlib.sha256(canonical_jcs(proof_options)).digest()
+            + hashlib.sha256(canonical_jcs(doc_copy)).digest()
+        )
+        sig_bytes = b64url_decode(proof["jwsDetachedB64Url"])
+        pub = Ed25519PublicKey.from_public_bytes(pub_bytes)
+        pub.verify(sig_bytes, signing_input)
+        return True
+    except (KeyError, ValueError, InvalidSignature):
+        return False
 
 
-def build_and_verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
-    policy_dir.mkdir(parents=True, exist_ok=True)
-    priv, _, pub_bytes = derive_sovereign_did_keypair()
-
-    # Multicodec 0xed01 (ed25519-pub) + 32-byte raw public key -> multibase 'z' (base58btc)
-    multicodec_ed25519_pub = b"\xed\x01" + pub_bytes
-    multibase_pub = "z" + base58btc_encode(multicodec_ed25519_pub)
+def _build_unsigned_documents(pub_bytes: bytes) -> tuple[Dict[str, Any], Dict[str, Any], str, str, str]:
+    multibase_pub = encode_multibase_ed25519_pub(pub_bytes)
     did_key = f"did:key:{multibase_pub}"
     jwk, jwk_thumbprint_urn = compute_jwk_thumbprint(pub_bytes)
-    vm_ed25519_id = f"{PRIMARY_DID}#key-ed25519-1"
-    vm_jwk_id = f"{PRIMARY_DID}#key-jwk-1"
+    vm_ed25519_id = f"{PRIMARY_DID}#key-ed25519-2"
+    vm_jwk_id = f"{PRIMARY_DID}#key-jwk-2"
 
     did_unsigned: Dict[str, Any] = {
         "@context": [
@@ -172,6 +252,13 @@ def build_and_verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
             jwk_thumbprint_urn,
         ],
         "controller": PRIMARY_DID,
+        "revokedVerificationMethods": [
+            {
+                "id": f"{PRIMARY_DID}#key-ed25519-1",
+                "publicKeyMultibase": "z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh",
+                "revocationReason": "KEY_COMPROMISE_DERIVABLE_FROM_PUBLIC_CONSTANTS",
+            }
+        ],
         "sovereignArchitect": {
             "fullName": PRINCIPAL_NAME,
             "designation": PRINCIPAL_DESIGNATION,
@@ -186,7 +273,7 @@ def build_and_verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
             "activationDirective": {
                 "code": ACTIVATION_CODE,
                 "approvingBody": ACTIVATION_COUNCIL,
-                "mode": "FULL_FUNCTION_ACTIVATION_ZERO_SIMULATION",
+                "mode": "DETERMINISTIC_REFERENCE_AND_LIVE_PROTOCOL_VERIFICATION",
             },
         },
         "verificationMethod": [
@@ -231,19 +318,16 @@ def build_and_verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
         ],
     }
 
-    did_signed = sign_document_ed25519(did_unsigned, priv, vm_ed25519_id, "assertionMethod")
-    assert verify_signed_document_ed25519(did_signed, pub_bytes) is True
-
     pol_unsigned: Dict[str, Any] = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "policyId": POLICY_ID,
         "policyType": "Sovereign-CTO-Architecture-Ontologic-Policy (POL)",
-        "version": "2.0.0-424242-HPC",
-        "status": "ACTIVE_FULL_FUNCTION_ZERO_SIMULATION",
+        "version": "2.1.0-KEY-ROTATED",
+        "status": "IMPLEMENTED_LOCALLY_VERIFIED",
         "activationApproval": {
             "council": ACTIVATION_COUNCIL,
             "authorizationCode": ACTIVATION_CODE,
-            "integrationLevel": "Production-Grade / Zero-Simulation",
+            "verificationScope": "Reproducible Local & CI Test Suite Verification (External Secret Signing Key)",
         },
         "ctoPrincipal": {
             "did": PRIMARY_DID,
@@ -281,7 +365,7 @@ def build_and_verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
             },
             {
                 "ruleId": "POL-02-HARDWARE-CDS-GUARD",
-                "domain": "RTL Silicon Security",
+                "domain": "RTL Reference Model & SVA Bounded Check",
                 "formalInvariant": "bridge_open |-> $past(sync_ack && worm_committed && payload_nz && (label_dom || strapso))",
                 "verifiers": ["rtl/sva_bmc_verifier.py", "sdk/cpp/cds_guard_bridge.cpp"],
             },
@@ -298,8 +382,8 @@ def build_and_verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
                 "verifiers": ["gateway/igwel_edam_gateway.cpp", "core/truetime_orcon_core.py"],
             },
             {
-                "ruleId": "POL-05-EXASCALE-SCIENTIFIC-EXECUTION",
-                "domain": "HPC & Differentiable Scientific Fabric",
+                "ruleId": "POL-05-REFERENCE-SCIENTIFIC-EXECUTION",
+                "domain": "Reference Scientific Solvers & HPC Batch Templates",
                 "formalInvariant": "RHF STO-3G + Plane-Wave Si + PINN Helmholtz + OpenQASM Bell + BDOA-SOIM v2.0",
                 "verifiers": [
                     "engines/ab_initio_hf_solver.py",
@@ -336,38 +420,119 @@ def build_and_verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
             },
         ],
     }
+    return did_unsigned, pol_unsigned, vm_ed25519_id, did_key, jwk_thumbprint_urn
 
-    pol_signed = sign_document_ed25519(pol_unsigned, priv, vm_ed25519_id, "capabilityInvocation")
-    assert verify_signed_document_ed25519(pol_signed, pub_bytes) is True
+
+def rotate_pol_and_did_with_secret_key(
+    policy_dir: Path,
+    priv: Ed25519PrivateKey,
+    created_utc: str | None = None,
+) -> Dict[str, Any]:
+    """Sign and write `DID_DOCUMENT.json` & `FLA_POL_2026_ZA01_CTO_POLICY.json` using an external private key."""
+    policy_dir.mkdir(parents=True, exist_ok=True)
+    pub_bytes = priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    assert_pubkey_not_revoked(pub_bytes)
+
+    did_unsigned, pol_unsigned, vm_ed25519_id, _, _ = _build_unsigned_documents(pub_bytes)
+    ts = created_utc or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    did_signed = sign_document_ed25519(did_unsigned, priv, vm_ed25519_id, "assertionMethod", created_utc=ts)
+    pol_signed = sign_document_ed25519(pol_unsigned, priv, vm_ed25519_id, "capabilityInvocation", created_utc=ts)
 
     did_path = policy_dir / "DID_DOCUMENT.json"
     pol_path = policy_dir / "FLA_POL_2026_ZA01_CTO_POLICY.json"
     did_path.write_text(json.dumps(did_signed, indent=2) + "\n", encoding="utf-8")
     pol_path.write_text(json.dumps(pol_signed, indent=2) + "\n", encoding="utf-8")
 
-    # Re-read from disk and re-verify signatures to guarantee deterministic persistence
-    reloaded_did = json.loads(did_path.read_text(encoding="utf-8"))
-    reloaded_pol = json.loads(pol_path.read_text(encoding="utf-8"))
-    assert verify_signed_document_ed25519(reloaded_did, pub_bytes) is True
-    assert verify_signed_document_ed25519(reloaded_pol, pub_bytes) is True
+    return verify_pol_and_did(policy_dir)
 
+
+def verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
+    """Read-only public-key verification of committed `DID_DOCUMENT.json` & `FLA_POL_2026_ZA01_CTO_POLICY.json`."""
+    did_path = policy_dir / "DID_DOCUMENT.json"
+    pol_path = policy_dir / "FLA_POL_2026_ZA01_CTO_POLICY.json"
+    if not did_path.exists() or not pol_path.exists():
+        raise FileNotFoundError(f"Missing DID_DOCUMENT.json or FLA_POL_2026_ZA01_CTO_POLICY.json in {policy_dir}")
+
+    did_doc = json.loads(did_path.read_text(encoding="utf-8"))
+    pol_doc = json.loads(pol_path.read_text(encoding="utf-8"))
+
+    vms = did_doc.get("verificationMethod") or []
+    ed_vm = next((vm for vm in vms if vm.get("type") == "Ed25519VerificationKey2020"), None)
+    jwk_vm = next((vm for vm in vms if vm.get("type") == "JsonWebKey2020"), None)
+    if not ed_vm or not jwk_vm:
+        raise ValueError("DID_DOCUMENT.json missing required Ed25519VerificationKey2020 or JsonWebKey2020 method")
+
+    jwk_x = jwk_vm["publicKeyJwk"]["x"]
+    pub_bytes = b64url_decode(jwk_x)
+    expected_multibase = encode_multibase_ed25519_pub(pub_bytes)
+    if ed_vm.get("publicKeyMultibase") != expected_multibase:
+        raise ValueError("Mismatch between publicKeyMultibase and publicKeyJwk.x in DID_DOCUMENT.json")
+
+    # Explicitly reject any revoked public-constant-derivable key
+    assert_pubkey_not_revoked(pub_bytes)
+
+    if not verify_signed_document_ed25519(did_doc, pub_bytes, raise_on_revoked=True):
+        raise ValueError("Ed25519 signature verification failed on DID_DOCUMENT.json")
+    if not verify_signed_document_ed25519(pol_doc, pub_bytes, raise_on_revoked=True):
+        raise ValueError("Ed25519 signature verification failed on FLA_POL_2026_ZA01_CTO_POLICY.json")
+
+    _, jwk_thumbprint_urn = compute_jwk_thumbprint(pub_bytes)
     return {
         "primary_did": PRIMARY_DID,
-        "did_key": did_key,
+        "did_key": f"did:key:{expected_multibase}",
         "gaia_id": GAIA_ID,
         "cto_principal": f"{PRINCIPAL_NAME} / {PRINCIPAL_DESIGNATION}",
         "email": PRINCIPAL_EMAIL,
         "roles": ["CTO", "System Architect", "Ontologic Cause"],
         "policy_id": POLICY_ID,
         "activation_code": ACTIVATION_CODE,
-        "public_key_multibase": multibase_pub,
+        "public_key_multibase": expected_multibase,
         "jwk_thumbprint": jwk_thumbprint_urn,
-        "did_document_sha256": reloaded_did["proof"]["documentSha256"],
-        "pol_document_sha256": reloaded_pol["proof"]["documentSha256"],
+        "did_document_sha256": did_doc["proof"]["documentSha256"],
+        "pol_document_sha256": pol_doc["proof"]["documentSha256"],
+        "revoked_derivable_key_blocked": True,
         "ed25519_signatures_verified": True,
     }
 
 
-if __name__ == "__main__":
-    out = build_and_verify_pol_and_did(Path(__file__).resolve().parent)
+def build_and_verify_pol_and_did(policy_dir: Path) -> Dict[str, Any]:
+    """Safe read-only verifier alias for API/plugin callers (never derives keys or overwrites committed artifacts)."""
+    return verify_pol_and_did(policy_dir)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Verify or Rotate Sovereign CTO Policy & W3C DID Document")
+    parser.add_argument("--policy-dir", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument(
+        "--rotate",
+        action="store_true",
+        help="Re-sign DID_DOCUMENT.json and FLA_POL_2026_ZA01_CTO_POLICY.json using an external secret key",
+    )
+    parser.add_argument(
+        "--key-file",
+        type=Path,
+        default=None,
+        help="Path outside the Git repo for 32-byte hex Ed25519 private seed (or use SOVEREIGN_DID_ED25519_SEED_HEX)",
+    )
+    parser.add_argument(
+        "--provision-external-key",
+        action="store_true",
+        help="Generate a fresh CSPRNG 32-byte key at --key-file (outside repo) if not yet present during --rotate",
+    )
+    args = parser.parse_args()
+
+    if args.rotate:
+        priv, _, _ = load_or_provision_signing_keypair(
+            key_file=args.key_file,
+            provision_if_missing=args.provision_external_key,
+        )
+        out = rotate_pol_and_did_with_secret_key(args.policy_dir, priv)
+    else:
+        out = verify_pol_and_did(args.policy_dir)
+
     print(json.dumps(out, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

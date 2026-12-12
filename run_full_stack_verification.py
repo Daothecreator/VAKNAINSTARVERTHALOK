@@ -245,8 +245,11 @@ def main() -> int:
     results["cto_policy_and_did"] = build_and_verify_pol_and_did(ROOT / "policy")
     assert results["cto_policy_and_did"]["ed25519_signatures_verified"] is True
 
-    # 15. Expanded Sovereign WORM Issue Tracker
-    issue_db = ROOT / "worm/expanded_issue_tracker.db"
+    # 15. Expanded Sovereign WORM Issue Tracker (disposable temp path; never unlinks existing WORM files)
+    import tempfile as _tempfile
+    _tmp_worm_ctx = _tempfile.TemporaryDirectory()
+    _tmp_worm_dir = Path(_tmp_worm_ctx.name)
+    issue_db = _tmp_worm_dir / "expanded_issue_tracker.db"
     results["expanded_issue_tracker"] = initialize_and_verify_expanded_issue_tracker(issue_db)
     assert results["expanded_issue_tracker"]["all_ed25519_receipts_valid"] is True
 
@@ -256,9 +259,7 @@ def main() -> int:
     )
 
     # 17. End-to-End FastAPI REST SDK + EVM STRAP1EnclaveNetwork + SQLite3 WORM Ledger
-    worm_db = ROOT / "worm/strap1_enclave_worm.db"
-    if worm_db.exists():
-        worm_db.unlink()
+    worm_db = _tmp_worm_dir / "strap1_enclave_worm.db"
     app = build_app(worm_db, issue_db)
     client = TestClient(app)
 

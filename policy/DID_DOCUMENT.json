@@ -6,13 +6,20 @@
   ],
   "id": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK",
   "alsoKnownAs": [
-    "did:key:z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh",
+    "did:key:z6MkfvskA8xRk2oMGSGxyZaauaYRuxSHynJoLqNLSe99zXnJ",
     "urn:gaia:id:105528686593829564837",
     "urn:orcon:originator:zero-azimuth-davyd-kochuhur",
     "mailto:raresoundbox@gmail.com",
-    "urn:ietf:params:oauth:jwk-thumbprint:sha-256:6r4La43-IBg5SLxyGX3yIudDLtlSziYRn0F3KwRQrJs"
+    "urn:ietf:params:oauth:jwk-thumbprint:sha-256:OXhlRAHNTupBex86vDE5qchXmhR8qLOU3bDcscYE_TM"
   ],
   "controller": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK",
+  "revokedVerificationMethods": [
+    {
+      "id": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-1",
+      "publicKeyMultibase": "z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh",
+      "revocationReason": "KEY_COMPROMISE_DERIVABLE_FROM_PUBLIC_CONSTANTS"
+    }
+  ],
   "sovereignArchitect": {
     "fullName": "Davyd Kochuhur",
     "designation": "Zero Azimuth / Vivifactor",
@@ -27,40 +34,40 @@
     "activationDirective": {
       "code": "424242-HPC",
       "approvingBody": "Galactic Hyperspace Planning Council",
-      "mode": "FULL_FUNCTION_ACTIVATION_ZERO_SIMULATION"
+      "mode": "DETERMINISTIC_REFERENCE_AND_LIVE_PROTOCOL_VERIFICATION"
     }
   },
   "verificationMethod": [
     {
-      "id": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-1",
+      "id": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-2",
       "type": "Ed25519VerificationKey2020",
       "controller": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK",
-      "publicKeyMultibase": "z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh"
+      "publicKeyMultibase": "z6MkfvskA8xRk2oMGSGxyZaauaYRuxSHynJoLqNLSe99zXnJ"
     },
     {
-      "id": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-jwk-1",
+      "id": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-jwk-2",
       "type": "JsonWebKey2020",
       "controller": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK",
       "publicKeyJwk": {
         "crv": "Ed25519",
         "kty": "OKP",
-        "x": "9qHuHybEjHrOn1XYHQKA4rqNIfdO6G7M1J9GrQIB40o"
+        "x": "Fe6797cVBGoDrJeO19cJ1Lg1W0Zk8NpmWnj2T0W896M"
       }
     }
   ],
   "authentication": [
-    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-1",
-    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-jwk-1"
+    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-2",
+    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-jwk-2"
   ],
   "assertionMethod": [
-    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-1",
-    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-jwk-1"
+    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-2",
+    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-jwk-2"
   ],
   "capabilityInvocation": [
-    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-1"
+    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-2"
   ],
   "capabilityDelegation": [
-    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-1"
+    "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-2"
   ],
   "service": [
     {
@@ -85,12 +92,12 @@
     }
   ],
   "proof": {
-    "created": "2026-12-02T00:00:00Z",
+    "created": "2026-12-12T09:09:24Z",
     "proofPurpose": "assertionMethod",
     "type": "Ed25519Signature2020",
-    "verificationMethod": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-1",
-    "proofValue": "z3QHYPgxNiBK77nNW5Bq4JubouEwAfR4AUoj5Eo7X3RDns2N8PiZvHoUCXBu1HMkhg7FdbrN4fccgUm4aK3wb8FWA",
-    "jwsDetachedB64Url": "eB1AZOV1TNNqhb7o65jI78YdraVcaBVxIU_kmqMQBZi6woXM-Gyqpnj41AnOdWOw3IXfqsp2-bQ9_A2DkJrSCw",
-    "documentSha256": "2acb14677f7149dd41c13cab20105c593485db70db5d0c6426e071b259f75021"
+    "verificationMethod": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-2",
+    "proofValue": "z5CGPBM3DDtZ1n3REJQ3mfKYxaBjXG5boxHM8Nzv1R5LhPzU5kNw4o66TGmikEkvAnx78Tskj4YpH19sYz9XgFdA8",
+    "jwsDetachedB64Url": "0cheHXXHjM2lXPAIrXzAjoOmfrdcMiUIN3EL7NfNdE3YjGsGu25e-FMHxba2jmw1VdVhCZD1J-ExTFuTF95rAQ",
+    "documentSha256": "cf26cfe6c647f9b8fe31a20676dcd88ff6ca523b63e1d3ef9479eb0925ddde92"
   }
 }
