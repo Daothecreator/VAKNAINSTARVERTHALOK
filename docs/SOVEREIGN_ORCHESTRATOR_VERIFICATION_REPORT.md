@@ -6,9 +6,9 @@
 - **GAIA ID**: `105528686593829564837` | **Policy (`POL`)**: `FLA-POL-2026-ZA01`
 - **Primary W3C DID**: `did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK`
 - **W3C `did:key` (Ed25519)**: `did:key:z6MkfvskA8xRk2oMGSGxyZaauaYRuxSHynJoLqNLSe99zXnJ`
-- **Timestamp (UTC)**: `2026-12-12T09:18:12Z`
+- **Timestamp (UTC)**: `2026-12-12T14:19:28Z`
 - **Verified Artifacts**: `251` files
-- **Binary SHA-256 Merkle Root**: `97a359edb2adb7bb86b3d3f1ead5a089c472f79bb8a8a11a577533e3295a30a3`
+- **Binary SHA-256 Merkle Root**: `b7da70ec703f2f31a1d4a9e13efbc0afeebe086f10d0ea66c74fb7fc60c73710`
 
 ## 1. Full-Stack Production Verification Matrix
 
@@ -23,7 +23,7 @@
 | **SMT-LIB / CDCL** | `formal/smt_cdcl_solver.py` | `x=1, y=0` (`SAT`); MLS counterexample search `UNSAT` | PASS |
 | **Ab Initio RHF (STO-3G)** | `engines/ab_initio_hf_solver.py` | $\text{H}_2$: `-1.11671427 Ha`; $\text{HeH}^+$: `-2.86065872 Ha` | PASS |
 | **Plane-Wave DFT (Si)** | `engines/plane_wave_dft_si.py` | `169` PWs: direct $\Gamma$ `3.4244 eV`, indirect `0.8223 eV` | PASS |
-| **C++20 Multi-Thread HPC** | `hpc/cpp_hpc_runtime.cpp` + 6 Exascale Decks | `256x256` DGEMM on `2` threads: `8.08 GFLOPS`, err `0` | PASS |
+| **C++20 Multi-Thread HPC** | `hpc/cpp_hpc_runtime.cpp` + 6 Exascale Decks | `256x256` DGEMM on `2` threads: `7.38 GFLOPS`, err `0` | PASS |
 | **C++20 TrueTime & ReBAC** | `sovereign_truetime_casl_engine.cpp` + `logos_interpreted_logic.cpp` | Marzullo quorum `[1004,1009]`, 2PC `s1 < s2`, Zanzibar GAIA `105528686593829564837` `true` | PASS |
 | **C11 ZAFLA Subsea & TPM2** | `zafla_ringbuf_bridge.c` + `zafla_attestation_engine.c` | 3/3 MAREA/BRUSA/TELXIUS frames chained; TPM2 ESYS binary `26200` B | PASS |
 | **Neuro-Symbolic + PINN** | `engines/neuro_symbolic_pinn.py` | FOL acc `1.0`; Helmholtz PINN $L^2$ error `2.95e-04` | PASS |
@@ -45,7 +45,7 @@
 | `.github/ISSUE_TEMPLATE/03_wora_scientific_ai.yml` | 819 | `26d831327d121adbac44363bf6c1dddc207b0c23472709b5f2693c9a42e5afe4` |
 | `.github/ISSUE_TEMPLATE/04_ontologic_policy_did.yml` | 885 | `5e1b140a52a564e289bcf9afa03a6cf642df4e2be25d33592e56b0792f00fd43` |
 | `.github/ISSUE_TEMPLATE/config.yml` | 645 | `9b1d8e201f49331ac7ebdc310f8e1eb864ca40a09c71041eed4f0efed4ee0de5` |
-| `.github/workflows/ci-verification.yml` | 3368 | `0a80bed34b40b931a3276e672e1278e45f1e88fba7b19a8d0e7cf839ce0a1198` |
+| `.github/workflows/ci-verification.yml` | 3400 | `226c2af2dfd9423ba8188ef70ac9bf7410afc56e86e3ffa0377385209292c903` |
 | `.gitignore` | 499 | `01dadd2c8047bfd0c38b49bdd1627b3985b7971d36efd1a3e2908b3b7f0c93f2` |
 | `CITATION.cff` | 1583 | `e3864fe98f20d9313475d7a6502cd4c29554514713b26b18be2567ba9e099a09` |
 | `GOVERNANCE.md` | 2138 | `185390cb468308f008c883e393b84d5ebb5a0ce1167b31881942764f608546b4` |
@@ -252,7 +252,7 @@
 | `vendor_repos/absolute/c_core/utils/ring_buffer.c` | 6941 | `7cf1a6538a1813ed0f203ee5c3c4e4037a60f94ae79b91f6efd4c9d01e74b32a` |
 | `vendor_repos/absolute/c_core/utils/ring_buffer.h` | 1669 | `59f6bae21569a07c6a813075113595536d3e57393976fba23106f2981dbc90fc` |
 | `vendor_repos/absolute/py_modules/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
-| `vendor_repos/absolute/py_modules/data_enrichment_engine.py` | 28874 | `5a8935c03514907d0442de8d46c58c8f88a58e9db29b379818fc3bc9a47f6737` |
+| `vendor_repos/absolute/py_modules/data_enrichment_engine.py` | 28950 | `41a8045579e72121ae420b77a2b66d77748a4b5bba9f72ab45d49bf8e5ad8933` |
 | `vendor_repos/absolute/py_modules/doh_dns_discovery.py` | 26124 | `76ce03eae2a08db3250f339c2359695a0bb5d58dc74c032650a98e0f7ce1999a` |
 | `vendor_repos/absolute/py_modules/gematria_primuss.py` | 9890 | `7b40e72e815bb1b6548e6fb0d82b3d58ad816507abf6d192cdeddd0808219ae2` |
 | `vendor_repos/absolute/py_modules/government_data_integration.py` | 24583 | `7bfe1f3fdfd7db46e1616251c0173375c502b2b2c8066358fc441cc5ccb981ab` |

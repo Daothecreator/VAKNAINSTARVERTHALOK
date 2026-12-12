@@ -2,7 +2,7 @@ name: Reproducible Verification & Security Audit CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "fix/**"]
   pull_request:
     branches: [main]
 
@@ -69,7 +69,8 @@ jobs:
             onnxruntime \
             wasmtime \
             fastapi \
-            httpx
+            httpx \
+            aiohttp
 
       - name: Record exact toolchain versions
         run: |
