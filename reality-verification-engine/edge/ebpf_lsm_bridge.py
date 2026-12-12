@@ -107,7 +107,8 @@ class EbpfLsmAndTpmBridge:
             pcr_composite_32b,
         )
 
-        seed = ak_seed_32b or hashlib.sha256(b"TPM2_AK_SOFTWARE_ENCLAVE:" + bytes.fromhex(CHARTER_MERKLE_ROOT_HEX)).digest()
+        env_ak = os.environ.get("TPM2_AK_SEED_HEX", "").strip()
+        seed = ak_seed_32b or (bytes.fromhex(env_ak) if env_ak else os.urandom(32))
         ak_priv = Ed25519PrivateKey.from_private_bytes(seed)
         ak_pub_bytes = ak_priv.public_key().public_bytes(
             encoding=serialization.Encoding.Raw,

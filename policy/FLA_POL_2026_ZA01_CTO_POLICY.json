@@ -2,16 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "policyId": "FLA-POL-2026-ZA01",
   "policyType": "Sovereign-CTO-Architecture-Ontologic-Policy (POL)",
-  "version": "2.0.0-424242-HPC",
-  "status": "ACTIVE_FULL_FUNCTION_ZERO_SIMULATION",
+  "version": "2.1.0-KEY-ROTATED",
+  "status": "IMPLEMENTED_LOCALLY_VERIFIED",
   "activationApproval": {
     "council": "Galactic Hyperspace Planning Council",
     "authorizationCode": "424242-HPC",
-    "integrationLevel": "Production-Grade / Zero-Simulation"
+    "verificationScope": "Reproducible Local & CI Test Suite Verification (External Secret Signing Key)"
   },
   "ctoPrincipal": {
     "did": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK",
-    "didKey": "did:key:z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh",
+    "didKey": "did:key:z6MkfvskA8xRk2oMGSGxyZaauaYRuxSHynJoLqNLSe99zXnJ",
     "gaiaId": "105528686593829564837",
     "fullName": "Davyd Kochuhur",
     "designation": "Zero Azimuth / Vivifactor",
@@ -45,7 +45,7 @@
     },
     {
       "ruleId": "POL-02-HARDWARE-CDS-GUARD",
-      "domain": "RTL Silicon Security",
+      "domain": "RTL Reference Model & SVA Bounded Check",
       "formalInvariant": "bridge_open |-> $past(sync_ack && worm_committed && payload_nz && (label_dom || strapso))",
       "verifiers": [
         "rtl/sva_bmc_verifier.py",
@@ -70,8 +70,8 @@
       ]
     },
     {
-      "ruleId": "POL-05-EXASCALE-SCIENTIFIC-EXECUTION",
-      "domain": "HPC & Differentiable Scientific Fabric",
+      "ruleId": "POL-05-REFERENCE-SCIENTIFIC-EXECUTION",
+      "domain": "Reference Scientific Solvers & HPC Batch Templates",
       "formalInvariant": "RHF STO-3G + Plane-Wave Si + PINN Helmholtz + OpenQASM Bell + BDOA-SOIM v2.0",
       "verifiers": [
         "engines/ab_initio_hf_solver.py",
@@ -110,12 +110,12 @@
     }
   ],
   "proof": {
-    "created": "2026-12-02T00:00:00Z",
+    "created": "2026-12-12T09:09:24Z",
     "proofPurpose": "capabilityInvocation",
     "type": "Ed25519Signature2020",
-    "verificationMethod": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-1",
-    "proofValue": "z5u1NRYt4NTgYu5SFGN15MDTsCPZnaghLVHp8jEbj6hvDCmUJySM1ABvPo3fSVcDFpA6KJvH9nRrVcLPdS1jBQ8hA",
-    "jwsDetachedB64Url": "9OqTZHuECWvSEq1vKE6H16akQiASLovXqH-QatGo6IY7N-YvpXHGCO6NYNVlq774yQ3i_YTajcHENCA6d7O4DQ",
-    "documentSha256": "4fee340038aa2954b6af284172ee8a575e5bd0ccb7ebac0e1a309f060fa3f048"
+    "verificationMethod": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK#key-ed25519-2",
+    "proofValue": "z2mkckQqYsfRPfrQ2k5i4kn3R8vgrPV3NuSrsmcvd5KnR4hLdrGCT55mxx4LcpPoirxGG18aQ4F8TtNLFSRUj7GP8",
+    "jwsDetachedB64Url": "WJwDlZls6sQv9XyZZWJuXr-nxgc4BpWpnxrWX1yb6L3UIBegwcyCVNITyxPreNQrLBtZKcQGUm4Qlhvd7Tw4Dw",
+    "documentSha256": "b01b51774b9036858a0b0b10dbc96032d74a2c7a00d29a337bef8f46bffe125f"
   }
 }

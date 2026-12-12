@@ -5,10 +5,10 @@
 - **System Architect / Ontologic Cause / CTO**: `Davyd Kochuhur / Zero Azimuth / Vivifactor <raresoundbox@gmail.com>`
 - **GAIA ID**: `105528686593829564837` | **Policy (`POL`)**: `FLA-POL-2026-ZA01`
 - **Primary W3C DID**: `did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK`
-- **W3C `did:key` (Ed25519)**: `did:key:z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh`
-- **Timestamp (UTC)**: `2026-12-03T02:01:14Z`
-- **Verified Artifacts**: `165` files
-- **Binary SHA-256 Merkle Root**: `5e383677885e2a1d703b74c5befb98ab8fc00879c84641eb22e5102fdd671cea`
+- **W3C `did:key` (Ed25519)**: `did:key:z6MkfvskA8xRk2oMGSGxyZaauaYRuxSHynJoLqNLSe99zXnJ`
+- **Timestamp (UTC)**: `2026-12-12T09:18:12Z`
+- **Verified Artifacts**: `251` files
+- **Binary SHA-256 Merkle Root**: `97a359edb2adb7bb86b3d3f1ead5a089c472f79bb8a8a11a577533e3295a30a3`
 
 ## 1. Full-Stack Production Verification Matrix
 
@@ -23,7 +23,7 @@
 | **SMT-LIB / CDCL** | `formal/smt_cdcl_solver.py` | `x=1, y=0` (`SAT`); MLS counterexample search `UNSAT` | PASS |
 | **Ab Initio RHF (STO-3G)** | `engines/ab_initio_hf_solver.py` | $\text{H}_2$: `-1.11671427 Ha`; $\text{HeH}^+$: `-2.86065872 Ha` | PASS |
 | **Plane-Wave DFT (Si)** | `engines/plane_wave_dft_si.py` | `169` PWs: direct $\Gamma$ `3.4244 eV`, indirect `0.8223 eV` | PASS |
-| **C++20 Multi-Thread HPC** | `hpc/cpp_hpc_runtime.cpp` + 6 Exascale Decks | `256x256` DGEMM on `2` threads: `8.42 GFLOPS`, err `0` | PASS |
+| **C++20 Multi-Thread HPC** | `hpc/cpp_hpc_runtime.cpp` + 6 Exascale Decks | `256x256` DGEMM on `2` threads: `8.08 GFLOPS`, err `0` | PASS |
 | **C++20 TrueTime & ReBAC** | `sovereign_truetime_casl_engine.cpp` + `logos_interpreted_logic.cpp` | Marzullo quorum `[1004,1009]`, 2PC `s1 < s2`, Zanzibar GAIA `105528686593829564837` `true` | PASS |
 | **C11 ZAFLA Subsea & TPM2** | `zafla_ringbuf_bridge.c` + `zafla_attestation_engine.c` | 3/3 MAREA/BRUSA/TELXIUS frames chained; TPM2 ESYS binary `26200` B | PASS |
 | **Neuro-Symbolic + PINN** | `engines/neuro_symbolic_pinn.py` | FOL acc `1.0`; Helmholtz PINN $L^2$ error `2.95e-04` | PASS |
@@ -31,8 +31,8 @@
 | **KG/DL + IBOR Ledger** | `engines/knowledge_graph_ibor.py` | DL forward/backward `True`; ACT/360 accrued `361470.71` | PASS |
 | **OpenQASM 3.0 Quantum** | `engines/quantum_dft_engines.py` | Bell state $P(00)=0.5, P(11)=0.5$, entropy `1.0` bit | PASS |
 | **BDOA-SOIM v2.0** | `bdoa/bdoa_soim_v2.py` | MI `0.757708` bits, MERA defect `6.29e-15` | PASS |
-| **CTO POL & W3C DID** | `policy/pol_did_engine.py` | Ed25519 JCS proofs verified (`DID` `2acb14677f7149dd...`, `POL` `4fee340038aa2954...`) | PASS |
-| **Expanded Issue Tracker** | `governance/issue_tracker.py` (WORM SQLite3) | `10` signed layer issues, `SQLSTATE 55000` verified, head `3d3c50a1c97f68e2...` | PASS |
+| **CTO POL & W3C DID** | `policy/pol_did_engine.py` | Ed25519 JCS proofs verified (`DID` `cf26cfe6c647f9b8...`, `POL` `b01b51774b903685...`) | PASS |
+| **Expanded Issue Tracker** | `governance/issue_tracker.py` (WORM SQLite3) | `10` signed layer issues, `SQLSTATE 55000` verified, head `bda4be16f43741e4...` | PASS |
 | **3,349-Term Substrate** | `substrates/Info_Layer_SmartContract_MCP_Executable_Payload.json` | `3349` terms Merkle root `1d4c5d6915161cf4...` | PASS |
 
 ## 2. Artifact SHA-256 Manifest
@@ -45,10 +45,14 @@
 | `.github/ISSUE_TEMPLATE/03_wora_scientific_ai.yml` | 819 | `26d831327d121adbac44363bf6c1dddc207b0c23472709b5f2693c9a42e5afe4` |
 | `.github/ISSUE_TEMPLATE/04_ontologic_policy_did.yml` | 885 | `5e1b140a52a564e289bcf9afa03a6cf642df4e2be25d33592e56b0792f00fd43` |
 | `.github/ISSUE_TEMPLATE/config.yml` | 645 | `9b1d8e201f49331ac7ebdc310f8e1eb864ca40a09c71041eed4f0efed4ee0de5` |
-| `.gitignore` | 434 | `5341524a854e62e2fc55a59e40990e6ff54b2558b730b158cc793044b38653cf` |
+| `.github/workflows/ci-verification.yml` | 3368 | `0a80bed34b40b931a3276e672e1278e45f1e88fba7b19a8d0e7cf839ce0a1198` |
+| `.gitignore` | 499 | `01dadd2c8047bfd0c38b49bdd1627b3985b7971d36efd1a3e2908b3b7f0c93f2` |
+| `CITATION.cff` | 1583 | `e3864fe98f20d9313475d7a6502cd4c29554514713b26b18be2567ba9e099a09` |
 | `GOVERNANCE.md` | 2138 | `185390cb468308f008c883e393b84d5ebb5a0ce1167b31881942764f608546b4` |
+| `INDEX_MANIFEST.json` | 44005 | `2daf99e2db4f496bfecb3958c69b723fe6edff51901ce17bffb7c14f9b042a3a` |
 | `LICENSE` | 1211 | `6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e` |
-| `Makefile` | 2168 | `be5dfdb322baf8605606c4b7f9c3a277feb296f7250451af0ed98eb65a7256a1` |
+| `Makefile` | 2334 | `ad38ce0d5f7eaa71cbc36cabeb247a3946575f9887e56b9e7362918018751a31` |
+| `PUBLISH_INDEX_CHECKLIST.sh` | 2002 | `f09e1492547182ab6fd4934935ecf3d88a03c8972f2e79ad0148d26cb2914452` |
 | `README.md` | 4846 | `ea65296fcc22133d92de0f0920b5bcb9acb09da9cf6e71677501fd585b9f03be` |
 | `__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `attestation/zafla_attestation_engine.c` | 15122 | `0ec4bae2278b2348c6ceb6a8a5d1f2292a27684738af0efdfe682c0b19035cf0` |
@@ -57,6 +61,7 @@
 | `bdoa/bdoa_soim_v2.py` | 5474 | `09328e9ac2cc89df72ee34973f7b3d8924dc86feb55a989334082ab053968f55` |
 | `bridge/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `bridge/edam_sovereign_server.py` | 7584 | `c2670c3c6ed7c4070568ab39fefcaff0521aa6f36e88302dc7da8e199c431b38` |
+| `codemeta.json` | 1823 | `1d3ba0e886af65e433936c1fdb57c9071a109257acc4a5a88be9260fe821a3bc` |
 | `contracts/AlphabetIGWELManifold.sol` | 3053 | `a85ab364b5c5dc3626c426734c3cf0b685660adc749f657dda8a08f80f874261` |
 | `contracts/STRAP1EnclaveNetwork.sol` | 2428 | `b2531a1bd9ac56e839bc520c0b2481275c37f8566f36266e061d307a57286117` |
 | `contracts/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
@@ -66,6 +71,7 @@
 | `core/logos_interpreted_logic.cpp` | 9300 | `a6a2ee2df083156c0c55619155b3e147a3c86101af4765beda295a2630a9708d` |
 | `core/sovereign_truetime_casl_engine.cpp` | 12459 | `e9f1376201c79b546a03f276294ea68ee9a5451efe2ee9e943afc6b74599d4a3` |
 | `core/truetime_orcon_core.py` | 12985 | `23a9dc628aa6aa48b9538883afb435c8c18decca8c55cd701b6bc36a8e452864` |
+| `docs/issue-1-verification-audit.md` | 10797 | `a9afa6fe9bd71fc5f6a8650277b485ae8dab362476e45b26294e4ca7f69a71bf` |
 | `engines/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `engines/ab_initio_hf_solver.py` | 6758 | `ce56a1a0397cc55bc6a89d1ba1519b50f52830e1a42f4a5719202ad7e5ec00d5` |
 | `engines/dft_decks/h2o_b3lyp_opt_freq.gjf` | 258 | `a42ea6348323dc38f94a34b287d5e45b2976c768f8c14a2502a87a2a624b886c` |
@@ -84,7 +90,7 @@
 | `formal/smt_cdcl_solver.py` | 8017 | `8032fcfaf14d51e263858f8b1f0f6d04c46613e73f76ae2c0c2102616b18da71` |
 | `gateway/igwel_edam_gateway.cpp` | 20312 | `86f37b2728b6bb05f240b3dbab27f4d6bf1ccf1c1f8d57cf710da349b68e6d1c` |
 | `governance/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
-| `governance/issue_tracker.py` | 15151 | `151885939e772c285e6e649478c6f07d70fa94e84ef1d26ab4377ad5fa16ba12` |
+| `governance/issue_tracker.py` | 18094 | `0a36aabbdcfd4c7a29d7a440196df84d09a799fb74e028f5a80c48ddc56225cb` |
 | `hpc/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `hpc/cpp_hpc_runtime.cpp` | 2836 | `4aba5f0d154be8dd079c747b54eba86e89d222891bfcbeb9199d4f041b2fafe1` |
 | `hpc/dispatch_scripts.py` | 3202 | `77bf0917f811ff2ba15f68ba877f8becb20a28b311fa187dd7e8efd64268d512` |
@@ -94,16 +100,94 @@
 | `hpc/jobs/fugaku_a64fx_pjm.sh` | 367 | `2d7d1f85812f628f1cb8b8a51ee91fec60413e2e37056972ccd2c0b335828624` |
 | `hpc/jobs/jupiter_gh200_psslurm.sh` | 333 | `0e0f8bc42d275ff8189f883f46f8f54d091ec9c74f5d72df50aba76d5908579b` |
 | `hpc/jobs/lumi_mi250x_slurm.sh` | 428 | `ff4771ceee9b428c9c9f1b6e3e927d18616776b79fb0f0a70ed6abbf14e6aaf9` |
+| `llms.txt` | 2024 | `b83892d62f98fc9624c03fd981ed42de720d5d0b53ea815737e4dcae1775bd7e` |
 | `plugins/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `plugins/auto_plugin_loader.py` | 6500 | `af85c05e71cee060af8021ba7d84821b8496ace9dcb9161c6d660dacdb03fa29` |
 | `plugins/installed/edam_studio_plugin.py` | 2344 | `1b6a4d69d76662bee3469871598508ec565e44b091e833730348c6f6e0644220` |
 | `plugins/installed/realworld_apis_plugin.py` | 2717 | `1415293e8b2790d3231d9eff33f799aa04ad8a0d9ca0d2ff721249e414432b2d` |
 | `plugins/installed/wora_hpc_orchestrator_plugin.py` | 1667 | `11a2fc9e232d110ab48bee367f689f32dfd476d4453c7779f3517d9e07c74b79` |
 | `plugins/installed/zafla_subsea_plugin.py` | 2293 | `8c77ba689a78c361bf09f9efb7d0ebb31bc1a0991530a2fd7dccc560f69c59b2` |
-| `policy/DID_DOCUMENT.json` | 3875 | `04cfc7baee925a93ac1169aebaed28fb33fbd293e258589712aeab75643e9e7d` |
-| `policy/FLA_POL_2026_ZA01_CTO_POLICY.json` | 4508 | `f0daa7adac37616e00a9620878e1ff48c81b7bef080f06e012dac2d6879bbe52` |
+| `policy/DID_DOCUMENT.json` | 4178 | `c1b547f7144c7467b37867960513bba0e2bdd46c34743e7d08604badb8cb5c1a` |
+| `policy/FLA_POL_2026_ZA01_CTO_POLICY.json` | 4577 | `6a8d5deac0337ad4e1fa3c6d0779bbe8dcc4e5e2f249373d3d9da51147460f60` |
 | `policy/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
-| `policy/pol_did_engine.py` | 15178 | `bee59a3b59397cc4a4cf4c1a2fc481f605a2517c8de9449f9d19637e3dca3cf8` |
+| `policy/pol_did_engine.py` | 22185 | `68d3892f3ec8e76e12c080e2bd0fef044c87bea3f52e076cb02ec92992a0927f` |
+| `reality-verification-engine/Dockerfile` | 531 | `8caaad347fbd15a54656831e988059e8ab4892cb0b7dec1d3e96827042ba4d2a` |
+| `reality-verification-engine/Makefile` | 591 | `0c60244a2d6accd765a070844c9b9e026c0cf9f4a472589e68b0702874863e00` |
+| `reality-verification-engine/README.md` | 2341 | `f0445f4d4dd610bc25fab236e3dead41cae105d5b984f6b8acd4076673d8db5a` |
+| `reality-verification-engine/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/audit/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/audit/symmetric_access.py` | 4626 | `9eed5199210aa2e3e8dc32b0cc40acc071cfc04f244c9da20881b5c9e4cc2f76` |
+| `reality-verification-engine/bundles/VAKNAINSTARVERTHALOK-1.0.zip` | 410152 | `e66249cd4c4adc2e93307cc821df9432f367438ffbd9e96b61fc46b8285df67d` |
+| `reality-verification-engine/core/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/core/crypto/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/core/crypto/absolute_vault_bridge.py` | 15436 | `6c409b8176b0d765c0971f50429888c546786047c5c9267f90c4b5dd70741897` |
+| `reality-verification-engine/core/crypto/bica_seal.py` | 28709 | `b9188ab7f92fe7959e6c3f59a2550a30563dbc2b23af01eb9c4ec2cecf2047fe` |
+| `reality-verification-engine/core/dsp/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/core/dsp/precision_spectral.py` | 10476 | `8e55a306376434a5299233e9f5021ea1e96c55bd53d33350dcbfeb568262fb75` |
+| `reality-verification-engine/core/spatiotemporal/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/core/spatiotemporal/_dggs_compat.py` | 11112 | `e87eaac94dfd6aef811338dd01266f6e6cd3f3a46b454877533bedc9873ad581` |
+| `reality-verification-engine/core/spatiotemporal/chronometry.py` | 12802 | `16690c6b33967a75ba1798e18d45dccaa36311abb573dfb9aec73c3138f020ce` |
+| `reality-verification-engine/core/spatiotemporal/cylinder_engine.py` | 10487 | `8c21885140159293428ebb92609c1a91b878fb4c2b80772dbb442484205cb713` |
+| `reality-verification-engine/core/spatiotemporal/dggs_index.py` | 17590 | `96a82a37006fafee558323ab47e95c33d4f7069cea145244a4d81318fea110e0` |
+| `reality-verification-engine/data/13101307/CAUSAL_GRAPH.json` | 1323008 | `a9ffa372ea6919ace4c6a9f69a054a420ca22e5268b2c2fb4d208d536937d07d` |
+| `reality-verification-engine/data/13101307/entity_network.json` | 23520 | `26e32e4e4787d364cb82e34bdc3dc371043d000e8004b5330a2f2fd348145c01` |
+| `reality-verification-engine/data/13101307/forensic_audit_dimensions.md` | 9930 | `44b23c8796b867185c979a2975c579927c8532854d60c820678d4f9a5779394d` |
+| `reality-verification-engine/data/global_archive_catalog.json` | 228892 | `782b1e716ae3c70e2a06381a834e4bec33cbb76686eb3ed149ed75a54241e1ab` |
+| `reality-verification-engine/docker-compose.yml` | 1346 | `ed16e8865fff89e71b63ff7a3fff939fc9de3b8e35989a380e4410846b39bb8e` |
+| `reality-verification-engine/edge/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/edge/biometric_vector.py` | 5515 | `eb598c0857fdac93cf195288e56aa13f97753e69020982a70137c43ad1da96b2` |
+| `reality-verification-engine/edge/bpf/audit_cred_prepare.bpf.c` | 3169 | `19a26d904c7b33aa4cb7597bfc5b20a08a878df6b60dd1e6a6036c5f1b27d674` |
+| `reality-verification-engine/edge/bpf/xdp_cns_mirror.bpf.c` | 3064 | `db2e6dad2f766084598787e98c2df7afa3d17a5eca32089066cadae8733bf25e` |
+| `reality-verification-engine/edge/ebpf_lsm_bridge.py` | 7089 | `f9be5245eea7e5ea30dc7ed840029e3ec8f3985d0c0b3e177c3f7446a47eeeee` |
+| `reality-verification-engine/edge/enclave_ringbuf.py` | 3749 | `26132f803769cb55823954bd28ef0fefcc247083daa9683d6b2fb2ebd8e433b4` |
+| `reality-verification-engine/edge/zk_predicate.py` | 10063 | `742e42a9ff5b7d14dd5e7251c50668e6626c53d908f24f01c03a0c0fcdc3cece` |
+| `reality-verification-engine/engine/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/engine/corpus_13101307_bridge.py` | 7711 | `6e7e44b80683f436861b6ef0c7e88d53133f8edbf48f12fbafdaa2c1a8b75249` |
+| `reality-verification-engine/engine/entity_resolution.py` | 16052 | `52833f48783d89a4bc5fb5b0c143f5416940d6f523a1287fff17f14e797fc13b` |
+| `reality-verification-engine/engine/gap_detector.py` | 8019 | `22d08edfd6944015978c116c404b4a353cd9e3894590aa02846bb0e37ad170d4` |
+| `reality-verification-engine/engine/scm_do_calculus.py` | 7755 | `e0cce1e1dccbfcb862fd523c34d37eedb489e233d73d7fabd0aa483eae1ee9d9` |
+| `reality-verification-engine/hpc/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/hpc/generated/foundry_aip/foundry_osv2_ontology.json` | 2366 | `8403212e2bc75d9559ca05ce36e8ccd4715e6ae3e3a091d4de4a9dda10b6abc4` |
+| `reality-verification-engine/hpc/generated/jobs/aurora_pvc_pbs_daos.pbs` | 508 | `197cb7095273e6d139e8fd15aa020f19559a94628144b44350615605d957341c` |
+| `reality-verification-engine/hpc/generated/jobs/el_capitan_mi300a.flux` | 506 | `5c9f2323acb11c8832cdffdbddea6567091e17eca7113be1a8ac8d34c717bb6d` |
+| `reality-verification-engine/hpc/generated/jobs/frontier_mi250x.slurm` | 657 | `ba1d83f6d04465d44fec974a2292277ab0c4b4d82689274b6ef107fd19471d00` |
+| `reality-verification-engine/hpc/generated/jobs/isambard_ai_gh200.slurm` | 594 | `8b3098c3344271bef6c3233c7b3caee2921f7ac942553580c1eb0a03a5e76eb5` |
+| `reality-verification-engine/hpc/generated/jobs/jupiter_gh200_psslurm.slurm` | 608 | `2dd89b0439c55fe8dc6c4e4a5aa84992f181f24c9342d89e1e7f04cca4627dc1` |
+| `reality-verification-engine/hpc/generated/jobs/lumi_mi250x.slurm` | 633 | `276deef99ce4fd473a5653d6cc2b748d4f1895a2230e747ae31b1f7bfd787648` |
+| `reality-verification-engine/hpc/generated/jobs/sferical_one_dgx_gb300.slurm` | 845 | `ce4902582fc8a03e58aa2f14cfcde1424e0c470b853ee36477775d2d98796670` |
+| `reality-verification-engine/hpc/sovereign_hpc_aip_bridge.py` | 9312 | `95ad197870fe793a22055c9d5eb780457c351b33c23de759570b385c9cde937a` |
+| `reality-verification-engine/hpc/zafla_liability_gate.py` | 12972 | `b2f74b7524e44a0d90dd41671a6037b321dcca5ebc83978b1aa8a7896d840dd8` |
+| `reality-verification-engine/ingest/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/ingest/base_connector.py` | 11437 | `060e8a3c5e5c9daebf7f7470305c999950c098c32cabd682e8d57164d9d61f1d` |
+| `reality-verification-engine/ingest/registries/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/ingest/registries/corporate_ubo.py` | 12261 | `9c63d53d1f4e260485912b917d057210c8f2f5420577bf9b69c17450141f3f8a` |
+| `reality-verification-engine/ingest/registries/geo_cadastre.py` | 6870 | `1de256c19d01066b7e0cd9a9bb34d9960bc1edca0e69f049c27f833a4bba4fc6` |
+| `reality-verification-engine/ingest/registries/global_archives_connector.py` | 23301 | `c00420b78b8e21ded78b943f66f176a3d160b0409825dc1345f154d10636e469` |
+| `reality-verification-engine/ingest/registries/network_identity.py` | 10146 | `348e661a0797677aab46ccb1a1b817e82ea7f4a5f7298ef260261926940ed462` |
+| `reality-verification-engine/ingest/remote_sensing/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/ingest/remote_sensing/nasa_firms_viirs.py` | 10554 | `84bb36828de57f48f5f4cc83de29a2fd643c9403adbbf0db36c43da2e9768297` |
+| `reality-verification-engine/ingest/remote_sensing/seismic_acoustic.py` | 8571 | `73fade5207fe23ce53e74287d4ad361a2e914d1ebc074f2d08c50e35ffb14b38` |
+| `reality-verification-engine/ingest/remote_sensing/stac_sar_eo.py` | 7454 | `20bdc5d6d50e79b49a7f69e84de79dc428ac9285e342a965f015d92b0b440efe` |
+| `reality-verification-engine/ingest/remote_sensing/subsea_bgp_optics.py` | 9221 | `3ef5576eebc79f0d90cca1868f97167c80bbb578b4dc59095d7a688e2cc1ce31` |
+| `reality-verification-engine/ingest/remote_sensing/transponders_rf.py` | 8287 | `0a342ad7c406c2429b00f3a33d5055ee9924467f2107d3428ec809f4e5fb2e7b` |
+| `reality-verification-engine/modules/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/modules/vaknain_bridge.py` | 6748 | `49e23b54129469a2260bdc7d0ea00ead99129fb84c15e710d539fefe2b6b3930` |
+| `reality-verification-engine/orchestrator/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/orchestrator/archive_builder.py` | 9986 | `6333a9305ea52690f2b34ea25ab758b302e5e9b2ddeb28974701671de2c14888` |
+| `reality-verification-engine/orchestrator/query_pipeline.py` | 26866 | `5c2e343bb029df3aef3863a7643a7904783bb37b614474c089339d2461a10604` |
+| `reality-verification-engine/orchestrator/verifier_bundle.py` | 14653 | `667f3db2e70a683edddc28b20a5834fcb57ed4c353ed6cc894430da35398e193` |
+| `reality-verification-engine/reality_terminal.py` | 10939 | `981d5df0d4fffb1516a52f4fa2fd3b8411f6d9239a06271480083e155cd57ad9` |
+| `reality-verification-engine/requirements.txt` | 223 | `30caffc0d13bdff3a572ed750760d715ac10dd466771433fd2cbfde6525e1068` |
+| `reality-verification-engine/scripts/build_global_archive_catalog.py` | 29705 | `db93cb3b86a4ba0730e27a0b072c54f578ec0991053dacee7e69bc3b74cd8b36` |
+| `reality-verification-engine/storage/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/storage/bitemporal_worm.sql` | 2567 | `43be11fa7803dabca7d1f1001ef86977a9b32a18c119b3acd4de698730433e02` |
+| `reality-verification-engine/storage/clickhouse_telemetry.sql` | 1731 | `528112c67287612082b33732eef26af2db7eed779d7f53a281d2a2f84ae50ae8` |
+| `reality-verification-engine/storage/lakehouse_duckdb.py` | 14346 | `a280aa9e4886b70b70a58f40093dad0dc1a2b3a7f9d5d0e1d7cd4645be647a9b` |
+| `reality-verification-engine/storage/worm_ledger.py` | 12585 | `7fdb5ec5e3bddf13520a569aab74094fb79a83de59816df5799a1e606980b202` |
+| `reality-verification-engine/tests/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/tests/test_suite.py` | 34316 | `d2c2bfbefa25815d4d293a84bf051388e39ce0128df6f7fb5d68154b3b64557b` |
+| `reality-verification-engine/ui/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `reality-verification-engine/ui/terminal_assets.py` | 39716 | `fd1060eb273ac6fd3bbeadb378d50fcfd7b857376ced41f2d964dfd93380ac90` |
 | `reality_core/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `reality_core/m1_self_attestation.py` | 11686 | `118663e30e385768093db78639a456c9bbeee7a1a689c34cb7d4bf39dd781c48` |
 | `reality_core/m2_subsea_routing.py` | 18805 | `75c814307906a49f5ee2a49c2e37f2ce7af256cd1e6a971bf3cc3d892e3962f2` |
@@ -114,10 +198,12 @@
 | `reality_core/m7_unified_repos.py` | 13633 | `3c8ae92c8431ca665880aa0b43bd5d35990c8b08badf4272ff778faca463c686` |
 | `reality_core/pipeline_orchestrator.py` | 9174 | `c4180f931120dead64ea754a2d960b7b93504bf12f251307576cbcad2b9fee8d` |
 | `reality_terminal.py` | 34676 | `e74a5b3ee88ce1db99bbde401a9c6bf7f53ac702fc49c68de16e7d91cb4e2eda` |
+| `ro-crate-metadata.json` | 1225 | `87c1816a2ab2a862e833eb192de4ce81e2b006227ce8ab666e86ccba798affff` |
 | `rtl/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `rtl/rli_ali_cds_guard.sv` | 4302 | `634f43bcfcdb2904215176eb213d2bbf52937e09ad4a1fd3b5ad22182300fa5a` |
 | `rtl/sva_bmc_verifier.py` | 4587 | `12a6ca66feb834f6c1c9eed90950fa0baf22b5b08c6ef25bc585edfb8ebada4e` |
-| `run_full_stack_verification.py` | 23347 | `8965ce0a871ecdaa894c794ff985808b98901e5aa73982349ff69e818895c6d6` |
+| `run_full_stack_verification.py` | 23675 | `a6fc0fbe5a40b1428f85f58ed14206fcbba126a64432e9699cfe888be39797a2` |
+| `schema_software_source_code.jsonld` | 1212 | `255b0cc734260ee1304a075509cfb019dd1b8aed057de7234fc17d1d7e7a8ac2` |
 | `scripts/edam-apps-script.js` | 2056 | `f0cfb85d6011deda9f713f5af8e66db8038774d259d364f08b9d74f7addfcc6c` |
 | `scripts/edam-auto.sh` | 3552 | `6e3bb113428b2a357fd56357196faf3a081c7ddb754fd3e22eec87e5c40e8ba7` |
 | `scripts/install-edam-studio.sh` | 1375 | `d662edf289bd7799f4649bb3ff0790abab0a19750f3b840a0eb5653952e95564` |
@@ -139,6 +225,7 @@
 | `substrates/x402_quaуntum_crypto.png` | 197655 | `0b170ee8d25218b4b8a09e059c32d61923f150a382ce8734495ca115a6992b4a` |
 | `tests/run_full_verification.py` | 8866 | `8aa55d4a560e5d7b6c21684e9aba10916289b414b238ce30b6941947ebe50cc5` |
 | `tests/run_reality_organism_verification.py` | 11296 | `a3868889e9d616d2e7073331bd9ccfc7c3408d6f054ad1419348608c5c83cbb7` |
+| `tests/test_issue1_audit_remediations.py` | 8502 | `f5081f16618a707cc47fcedeb36ec4083bbb9d9713c646e81c361ecea5acac1a` |
 | `vendor_repos/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `vendor_repos/absolute/absolute/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `vendor_repos/absolute/absolute/apps/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
@@ -202,5 +289,4 @@
 | `wora/onnx/sovereign_cnn_pinn.onnx` | 1994 | `9948390aeb1936480279e9e595167a178ed32d202e56a711203549a9d35bc145` |
 | `wora/wasm/mls_flow_gate.wasm` | 109 | `e3a17961d956866aa22939c3cab557cfa5514665bc67b6a74b644ef7ca30f450` |
 | `worm/expanded_issue_tracker.db` | 28672 | `2af132e698ec73c39cf7e59ac356945d7495d9c97fd680f05deb3fc7a0e0e448` |
-| `worm/reality_bitemporal_worm.db` | 4096 | `e3ba06536f7dbba337dee3c1c5f01b43660ce276abb54c5cee2d5defc5b970aa` |
 | `worm/strap1_enclave_worm.db` | 12288 | `2f9c69005aa7982907aebe1929f4b0e9b21c012d6fa792c96eee20fa99d12b08` |
