@@ -15,7 +15,10 @@ Version: 2.0 (April 2026)
 """
 
 import asyncio
-import aiohttp
+try:
+    import aiohttp
+except ImportError:
+    aiohttp = None  # type: ignore[assignment]
 import json
 import hashlib
 import re
