@@ -6,9 +6,9 @@
 - **GAIA ID**: `105528686593829564837` | **Policy (`POL`)**: `FLA-POL-2026-ZA01`
 - **Primary W3C DID**: `did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK`
 - **W3C `did:key` (Ed25519)**: `did:key:z6MkfvskA8xRk2oMGSGxyZaauaYRuxSHynJoLqNLSe99zXnJ`
-- **Timestamp (UTC)**: `2026-12-12T09:10:48Z`
-- **Verified Artifacts**: `267` files
-- **Binary SHA-256 Merkle Root**: `88fc6197cc0776d32256c4e58e3c00b329b3b3368792752b1f16ba47e87d8ea5`
+- **Timestamp (UTC)**: `2026-12-12T09:18:12Z`
+- **Verified Artifacts**: `251` files
+- **Binary SHA-256 Merkle Root**: `97a359edb2adb7bb86b3d3f1ead5a089c472f79bb8a8a11a577533e3295a30a3`
 
 ## 1. Full-Stack Production Verification Matrix
 
@@ -23,7 +23,7 @@
 | **SMT-LIB / CDCL** | `formal/smt_cdcl_solver.py` | `x=1, y=0` (`SAT`); MLS counterexample search `UNSAT` | PASS |
 | **Ab Initio RHF (STO-3G)** | `engines/ab_initio_hf_solver.py` | $\text{H}_2$: `-1.11671427 Ha`; $\text{HeH}^+$: `-2.86065872 Ha` | PASS |
 | **Plane-Wave DFT (Si)** | `engines/plane_wave_dft_si.py` | `169` PWs: direct $\Gamma$ `3.4244 eV`, indirect `0.8223 eV` | PASS |
-| **C++20 Multi-Thread HPC** | `hpc/cpp_hpc_runtime.cpp` + 6 Exascale Decks | `256x256` DGEMM on `2` threads: `8.50 GFLOPS`, err `0` | PASS |
+| **C++20 Multi-Thread HPC** | `hpc/cpp_hpc_runtime.cpp` + 6 Exascale Decks | `256x256` DGEMM on `2` threads: `8.08 GFLOPS`, err `0` | PASS |
 | **C++20 TrueTime & ReBAC** | `sovereign_truetime_casl_engine.cpp` + `logos_interpreted_logic.cpp` | Marzullo quorum `[1004,1009]`, 2PC `s1 < s2`, Zanzibar GAIA `105528686593829564837` `true` | PASS |
 | **C11 ZAFLA Subsea & TPM2** | `zafla_ringbuf_bridge.c` + `zafla_attestation_engine.c` | 3/3 MAREA/BRUSA/TELXIUS frames chained; TPM2 ESYS binary `26200` B | PASS |
 | **Neuro-Symbolic + PINN** | `engines/neuro_symbolic_pinn.py` | FOL acc `1.0`; Helmholtz PINN $L^2$ error `2.95e-04` | PASS |
@@ -45,7 +45,7 @@
 | `.github/ISSUE_TEMPLATE/03_wora_scientific_ai.yml` | 819 | `26d831327d121adbac44363bf6c1dddc207b0c23472709b5f2693c9a42e5afe4` |
 | `.github/ISSUE_TEMPLATE/04_ontologic_policy_did.yml` | 885 | `5e1b140a52a564e289bcf9afa03a6cf642df4e2be25d33592e56b0792f00fd43` |
 | `.github/ISSUE_TEMPLATE/config.yml` | 645 | `9b1d8e201f49331ac7ebdc310f8e1eb864ca40a09c71041eed4f0efed4ee0de5` |
-| `.github/workflows/ci-verification.yml` | 2470 | `830e7e5dc3fd4b6247b98cb7d0053ae86a25f9f1bdd9ab2b8a4cf6d7d424a528` |
+| `.github/workflows/ci-verification.yml` | 3368 | `0a80bed34b40b931a3276e672e1278e45f1e88fba7b19a8d0e7cf839ce0a1198` |
 | `.gitignore` | 499 | `01dadd2c8047bfd0c38b49bdd1627b3985b7971d36efd1a3e2908b3b7f0c93f2` |
 | `CITATION.cff` | 1583 | `e3864fe98f20d9313475d7a6502cd4c29554514713b26b18be2567ba9e099a09` |
 | `GOVERNANCE.md` | 2138 | `185390cb468308f008c883e393b84d5ebb5a0ce1167b31881942764f608546b4` |
@@ -71,7 +71,7 @@
 | `core/logos_interpreted_logic.cpp` | 9300 | `a6a2ee2df083156c0c55619155b3e147a3c86101af4765beda295a2630a9708d` |
 | `core/sovereign_truetime_casl_engine.cpp` | 12459 | `e9f1376201c79b546a03f276294ea68ee9a5451efe2ee9e943afc6b74599d4a3` |
 | `core/truetime_orcon_core.py` | 12985 | `23a9dc628aa6aa48b9538883afb435c8c18decca8c55cd701b6bc36a8e452864` |
-| `docs/issue-1-verification-audit.md` | 4625 | `f5d4035d448b88de40db4bffe8d64fab4d48a694dace8973946121c609e363c7` |
+| `docs/issue-1-verification-audit.md` | 10797 | `a9afa6fe9bd71fc5f6a8650277b485ae8dab362476e45b26294e4ca7f69a71bf` |
 | `engines/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `engines/ab_initio_hf_solver.py` | 6758 | `ce56a1a0397cc55bc6a89d1ba1519b50f52830e1a42f4a5719202ad7e5ec00d5` |
 | `engines/dft_decks/h2o_b3lyp_opt_freq.gjf` | 258 | `a42ea6348323dc38f94a34b287d5e45b2976c768f8c14a2502a87a2a624b886c` |
@@ -178,21 +178,6 @@
 | `reality-verification-engine/orchestrator/verifier_bundle.py` | 14653 | `667f3db2e70a683edddc28b20a5834fcb57ed4c353ed6cc894430da35398e193` |
 | `reality-verification-engine/reality_terminal.py` | 10939 | `981d5df0d4fffb1516a52f4fa2fd3b8411f6d9239a06271480083e155cd57ad9` |
 | `reality-verification-engine/requirements.txt` | 223 | `30caffc0d13bdff3a572ed750760d715ac10dd466771433fd2cbfde6525e1068` |
-| `reality-verification-engine/runtime/bitemporal_worm.sqlite3` | 45056 | `ea61203c552193f6eda8bfd5b5e0195d7d881cc8a895418267271c52652a1b3c` |
-| `reality-verification-engine/runtime/hpc_generated/foundry_aip/foundry_osv2_ontology.json` | 2366 | `8403212e2bc75d9559ca05ce36e8ccd4715e6ae3e3a091d4de4a9dda10b6abc4` |
-| `reality-verification-engine/runtime/hpc_generated/jobs/aurora_pvc_pbs_daos.pbs` | 508 | `197cb7095273e6d139e8fd15aa020f19559a94628144b44350615605d957341c` |
-| `reality-verification-engine/runtime/hpc_generated/jobs/el_capitan_mi300a.flux` | 506 | `5c9f2323acb11c8832cdffdbddea6567091e17eca7113be1a8ac8d34c717bb6d` |
-| `reality-verification-engine/runtime/hpc_generated/jobs/frontier_mi250x.slurm` | 657 | `ba1d83f6d04465d44fec974a2292277ab0c4b4d82689274b6ef107fd19471d00` |
-| `reality-verification-engine/runtime/hpc_generated/jobs/isambard_ai_gh200.slurm` | 594 | `8b3098c3344271bef6c3233c7b3caee2921f7ac942553580c1eb0a03a5e76eb5` |
-| `reality-verification-engine/runtime/hpc_generated/jobs/jupiter_gh200_psslurm.slurm` | 608 | `2dd89b0439c55fe8dc6c4e4a5aa84992f181f24c9342d89e1e7f04cca4627dc1` |
-| `reality-verification-engine/runtime/hpc_generated/jobs/lumi_mi250x.slurm` | 633 | `276deef99ce4fd473a5653d6cc2b748d4f1895a2230e747ae31b1f7bfd787648` |
-| `reality-verification-engine/runtime/hpc_generated/jobs/sferical_one_dgx_gb300.slurm` | 845 | `ce4902582fc8a03e58aa2f14cfcde1424e0c470b853ee36477775d2d98796670` |
-| `reality-verification-engine/runtime/mounted_vaknain_1_0/contracts/STRAP1EnclaveNetwork.sol` | 2428 | `b2531a1bd9ac56e839bc520c0b2481275c37f8566f36266e061d307a57286117` |
-| `reality-verification-engine/runtime/mounted_vaknain_1_0/governance/issue_tracker.py` | 18094 | `0a36aabbdcfd4c7a29d7a440196df84d09a799fb74e028f5a80c48ddc56225cb` |
-| `reality-verification-engine/runtime/mounted_vaknain_1_0/policy/pol_did_engine.py` | 22185 | `68d3892f3ec8e76e12c080e2bd0fef044c87bea3f52e076cb02ec92992a0927f` |
-| `reality-verification-engine/runtime/mounted_vaknain_1_0/substrates/corpora/zafla_wp_2026_1130_rev1_272.json` | 358620 | `a2f6b3762ef974396b3f78b3132483720057755154af28abf6c3fb6175d91256` |
-| `reality-verification-engine/runtime/node_dual_seal.seed` | 128 | `93c358a6cff1105d994e4884990f56072d4e43462e055f1c77d4097b38db2a06` |
-| `reality-verification-engine/runtime/zafla_liability_worm.sqlite3` | 16384 | `4db020f71a658165081e1065be810397e508f2fc74cbf0971460bf835873ce65` |
 | `reality-verification-engine/scripts/build_global_archive_catalog.py` | 29705 | `db93cb3b86a4ba0730e27a0b072c54f578ec0991053dacee7e69bc3b74cd8b36` |
 | `reality-verification-engine/storage/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `reality-verification-engine/storage/bitemporal_worm.sql` | 2567 | `43be11fa7803dabca7d1f1001ef86977a9b32a18c119b3acd4de698730433e02` |
@@ -217,7 +202,7 @@
 | `rtl/__init__.py` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `rtl/rli_ali_cds_guard.sv` | 4302 | `634f43bcfcdb2904215176eb213d2bbf52937e09ad4a1fd3b5ad22182300fa5a` |
 | `rtl/sva_bmc_verifier.py` | 4587 | `12a6ca66feb834f6c1c9eed90950fa0baf22b5b08c6ef25bc585edfb8ebada4e` |
-| `run_full_stack_verification.py` | 23492 | `b8dfcb0a836c50382069f9e06e212ad14147ce4961c2fe2259e54a1d52c89ccd` |
+| `run_full_stack_verification.py` | 23675 | `a6fc0fbe5a40b1428f85f58ed14206fcbba126a64432e9699cfe888be39797a2` |
 | `schema_software_source_code.jsonld` | 1212 | `255b0cc734260ee1304a075509cfb019dd1b8aed057de7234fc17d1d7e7a8ac2` |
 | `scripts/edam-apps-script.js` | 2056 | `f0cfb85d6011deda9f713f5af8e66db8038774d259d364f08b9d74f7addfcc6c` |
 | `scripts/edam-auto.sh` | 3552 | `6e3bb113428b2a357fd56357196faf3a081c7ddb754fd3e22eec87e5c40e8ba7` |
@@ -304,5 +289,4 @@
 | `wora/onnx/sovereign_cnn_pinn.onnx` | 1994 | `9948390aeb1936480279e9e595167a178ed32d202e56a711203549a9d35bc145` |
 | `wora/wasm/mls_flow_gate.wasm` | 109 | `e3a17961d956866aa22939c3cab557cfa5514665bc67b6a74b644ef7ca30f450` |
 | `worm/expanded_issue_tracker.db` | 28672 | `2af132e698ec73c39cf7e59ac356945d7495d9c97fd680f05deb3fc7a0e0e448` |
-| `worm/reality_bitemporal_worm.db` | 4096 | `e3ba06536f7dbba337dee3c1c5f01b43660ce276abb54c5cee2d5defc5b970aa` |
 | `worm/strap1_enclave_worm.db` | 12288 | `2f9c69005aa7982907aebe1929f4b0e9b21c012d6fa792c96eee20fa99d12b08` |

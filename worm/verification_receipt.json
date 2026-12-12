@@ -12,8 +12,8 @@
     "hpc_dgemm_verified": true,
     "matrix_dim": 256,
     "threads_used": 2,
-    "elapsed_ms": 3.945278,
-    "measured_gflops": 8.5049601,
+    "elapsed_ms": 4.151557,
+    "measured_gflops": 8.082373,
     "frobenius_norm": 23413.321,
     "spot_check_abs_err": 0
   },
@@ -42,7 +42,7 @@
       "BRUSA",
       "TELXIUS"
     ],
-    "terminal_settlement_hash": "21fc704e5ffc06c1b2736243961573e61586f7fab45d2e7d00b2cfe8ed70d5ce",
+    "terminal_settlement_hash": "f889f619128846844dc92ef27fda58a430ee6b785ee0e37724a7cd942df745b4",
     "protocol": "FLA-POL-2026-ZA01"
   },
   "c11_zafla_tpm2_esys_binary": {
@@ -411,7 +411,7 @@
     "policy_did_endpoint_ok": true,
     "expanded_issues_count": 10
   },
-  "artifact_merkle_root": "88fc6197cc0776d32256c4e58e3c00b329b3b3368792752b1f16ba47e87d8ea5",
-  "artifact_count": 267,
-  "timestamp_utc": "2026-12-12T09:10:48Z"
+  "artifact_merkle_root": "97a359edb2adb7bb86b3d3f1ead5a089c472f79bb8a8a11a577533e3295a30a3",
+  "artifact_count": 251,
+  "timestamp_utc": "2026-12-12T09:18:12Z"
 }

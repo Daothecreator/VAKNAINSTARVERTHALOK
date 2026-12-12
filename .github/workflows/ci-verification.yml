@@ -12,8 +12,19 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout SHA-256 Git repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH_B64="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+              fetch --no-tags --depth=1 origin "+${GITHUB_SHA}:refs/remotes/origin/ci-target" || \
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" \
+              fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-target"
+          git checkout --detach refs/remotes/origin/ci-target
 
       - name: Install native C11/C++20 & TPM2 build dependencies
         run: |
@@ -31,10 +42,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Set up .NET 10 / 8 SDK for WORA CoreCLR tests
+      - name: Set up Node.js 22 (Native TypeScript CausalIR Execution)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up .NET 10 SDK for WORA CoreCLR tests
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Install Python verification dependencies
         run: |

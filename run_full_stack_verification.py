@@ -316,8 +316,8 @@ def main() -> int:
         "expanded_issues_count": len(r_iss.json()["issues"]),
     }
 
-    # 18. Hash all source & generated repository artifacts (excluding ephemeral build/caches/.git)
-    excluded_dirs = {".git", "__pycache__", "build", "bin", "obj", ".dotnet"}
+    # 18. Hash all source & generated repository artifacts (excluding ephemeral build/caches/.git/runtime)
+    excluded_dirs = {".git", "__pycache__", "build", "bin", "obj", ".dotnet", "runtime", "lakehouse"}
     manifest_entries: List[Dict[str, Any]] = []
     for p in sorted(ROOT.rglob("*")):
         if not p.is_file():
@@ -325,9 +325,12 @@ def main() -> int:
         rel_parts = set(p.relative_to(ROOT).parts)
         if rel_parts & excluded_dirs:
             continue
-        if p.name.endswith((".db-wal", ".db-shm", ".pyc")) or p.name in {
+        if p.name.endswith((".db-wal", ".db-shm", ".sqlite3-wal", ".sqlite3-shm", ".pyc", ".attractor")) or p.name in {
             "verification_receipt.json",
             "SOVEREIGN_ORCHESTRATOR_VERIFICATION_REPORT.md",
+            "reality_bitemporal_worm.db",
+            "cds_guard_bridge",
+            "cpp_hpc_runtime",
         }:
             continue
         raw = p.read_bytes()
