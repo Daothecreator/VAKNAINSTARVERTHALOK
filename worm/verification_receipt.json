@@ -12,8 +12,8 @@
     "hpc_dgemm_verified": true,
     "matrix_dim": 256,
     "threads_used": 2,
-    "elapsed_ms": 3.986002,
-    "measured_gflops": 8.418067,
+    "elapsed_ms": 3.945278,
+    "measured_gflops": 8.5049601,
     "frobenius_norm": 23413.321,
     "spot_check_abs_err": 0
   },
@@ -42,7 +42,7 @@
       "BRUSA",
       "TELXIUS"
     ],
-    "terminal_settlement_hash": "0f482a893631860ddc4c63c4b72b5d6ec9ae00520315fbc38717490108ed68d3",
+    "terminal_settlement_hash": "21fc704e5ffc06c1b2736243961573e61586f7fab45d2e7d00b2cfe8ed70d5ce",
     "protocol": "FLA-POL-2026-ZA01"
   },
   "c11_zafla_tpm2_esys_binary": {
@@ -352,7 +352,7 @@
   },
   "cto_policy_and_did": {
     "primary_did": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK",
-    "did_key": "did:key:z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh",
+    "did_key": "did:key:z6MkfvskA8xRk2oMGSGxyZaauaYRuxSHynJoLqNLSe99zXnJ",
     "gaia_id": "105528686593829564837",
     "cto_principal": "Davyd Kochuhur / Zero Azimuth / Vivifactor",
     "email": "raresoundbox@gmail.com",
@@ -363,10 +363,11 @@
     ],
     "policy_id": "FLA-POL-2026-ZA01",
     "activation_code": "424242-HPC",
-    "public_key_multibase": "z6Mkw41YumZuCaRG7sSyr43tCkVUCLfV4a9EKEaPcDuxk9Jh",
-    "jwk_thumbprint": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:6r4La43-IBg5SLxyGX3yIudDLtlSziYRn0F3KwRQrJs",
-    "did_document_sha256": "2acb14677f7149dd41c13cab20105c593485db70db5d0c6426e071b259f75021",
-    "pol_document_sha256": "4fee340038aa2954b6af284172ee8a575e5bd0ccb7ebac0e1a309f060fa3f048",
+    "public_key_multibase": "z6MkfvskA8xRk2oMGSGxyZaauaYRuxSHynJoLqNLSe99zXnJ",
+    "jwk_thumbprint": "urn:ietf:params:oauth:jwk-thumbprint:sha-256:OXhlRAHNTupBex86vDE5qchXmhR8qLOU3bDcscYE_TM",
+    "did_document_sha256": "cf26cfe6c647f9b8fe31a20676dcd88ff6ca523b63e1d3ef9479eb0925ddde92",
+    "pol_document_sha256": "b01b51774b9036858a0b0b10dbc96032d74a2c7a00d29a337bef8f46bffe125f",
+    "revoked_derivable_key_blocked": true,
     "ed25519_signatures_verified": true
   },
   "expanded_issue_tracker": {
@@ -376,8 +377,9 @@
     "did": "did:web:github.com:Daothecreator:VAKNAINSTARVERTHALOK",
     "policy_id": "FLA-POL-2026-ZA01",
     "activation_code": "424242-HPC",
+    "signer_pubkey_hex": "15eebbf7b715046a03ac978ed7d709d4b8355b4664f0da665a78f64f45bcf7a3",
     "total_expanded_issues": 10,
-    "head_chain_hash": "3d3c50a1c97f68e2465e9a2fbdd67c5d89a2dc5a0b643ba33af18f9625a51301",
+    "head_chain_hash": "bda4be16f43741e4c199b162583a070edff993a6a1cfe5a20897bcf54cea4b25",
     "worm_sqlstate_55000_verified": true,
     "all_ed25519_receipts_valid": true
   },
@@ -409,7 +411,7 @@
     "policy_did_endpoint_ok": true,
     "expanded_issues_count": 10
   },
-  "artifact_merkle_root": "5e383677885e2a1d703b74c5befb98ab8fc00879c84641eb22e5102fdd671cea",
-  "artifact_count": 165,
-  "timestamp_utc": "2026-12-03T02:01:14Z"
+  "artifact_merkle_root": "88fc6197cc0776d32256c4e58e3c00b329b3b3368792752b1f16ba47e87d8ea5",
+  "artifact_count": 267,
+  "timestamp_utc": "2026-12-12T09:10:48Z"
 }
